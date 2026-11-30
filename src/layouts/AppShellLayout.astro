@@ -1,0 +1,45 @@
+---
+const { title = "StudyBuddies" } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style is:global>
+      :root {
+        --sb-bg: #ffffff;
+        --sb-sidebar: #f7f8fa;
+        --sb-border: #e3e5e8;
+        --sb-text: #111827;
+        --sb-accent: #2848c9;
+        --sb-accent-hover: #1f3aa8;
+        --sb-accent-soft: #e6ebfb;
+      }
+      html, body {
+        margin: 0;
+        background: var(--sb-bg);
+        color: var(--sb-text);
+        font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      a:focus-visible, button:focus-visible, summary:focus-visible, [role="link"]:focus-visible {
+        outline: 2px solid var(--sb-accent);
+        outline-offset: 2px;
+      }
+      .sb-sr-only {
+        position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+        overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+      }
+    </style>
+  </head>
+  <body><slot /></body>
+</html>
