@@ -9,7 +9,8 @@
         "@authent/*": ["./src/react-components/authent/*"],
         "@groups/*": ["./src/react-components/groups/*"],
         "@survey/*": ["./src/react-components/survey/*"],
-        "@utils/*": ["./src/react-components/utils/*"]
+        "@utils/*": ["./src/react-components/utils/*"],
+        "@screens/*": ["./src/react-components/screens/*"]
     }
   }
 }

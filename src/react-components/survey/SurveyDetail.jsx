@@ -1,41 +1,61 @@
 import { useEffect, useState } from "react";
-import { ActionBar, Page } from "@utils/AppShell";
-import Breadcrumb from "@utils/Breadcrumb";
-import {
-  getStudents,
-  setSurveyStatus,
-  watchResponses,
-} from "@survey/surveyService";
+import { ActionBar, Breadcrumb, Page } from "@utils/ui.jsx";
+import { getStudents, setSurveyStatus, watchResponses } from "@survey/surveyService";
 import { csvFileName, downloadCsv, responsesToCsv } from "@utils/csv";
 import { formatRange } from "@utils/slots";
 
 const LIFECYCLE = ["Set up", "Collect responses", "Match", "Review", "Publish"];
 
-function buildMessage(survey, link) {
-  return [
-    `Subject: ${survey.title}`,
-    "",
-    "Hi everyone, I am forming study groups. Please fill out this short survey so I can match groups around your availability and interests.",
-    ...(survey.description ? ["", survey.description] : []),
-    "",
-    `Open the survey: ${link}`,
-    "Only your instructor sees your answers.",
-  ].join("\n");
-}
-
-function formatAnswerCell(q, ans) {
+function formatAnswerCell(q, ans, studentNamesByUid = {}) {
   if (ans == null || ans === "") return "—";
   if (q.type === "availability") {
     const avail = Array.isArray(ans) ? ans : (ans.available ?? []);
-    const ifNeeded = !Array.isArray(ans) ? (ans.ifNeeded ?? []) : [];
+    const ifNeeded = Array.isArray(ans) ? [] : (ans.ifNeeded ?? []);
     const parts = [`${avail.length} free`];
     if (ifNeeded.length > 0) parts.push(`${ifNeeded.length} if needed`);
     return parts.join(", ");
   }
-  if (Array.isArray(ans)) {
-    return ans.length > 0 ? ans.join(", ") : "—";
+  if (q.type === "blocklist") {
+    const ids = Array.isArray(ans) ? ans : [];
+    return ids.length > 0 ? ids.map((id) => studentNamesByUid[id] || id).join(", ") : "—";
   }
+  if (Array.isArray(ans)) return ans.length > 0 ? ans.join(", ") : "—";
   return String(ans);
+}
+
+function WaitingCard({ students, studentsFailed, waiting, namesHidden, onToggleHidden }) {
+  return (
+    <div className="sv-two-col">
+      <div className="sv-card">
+        <div className="sv-card-head">
+          <h2 className="sv-h2">
+            {students
+              ? `Still waiting on ${waiting.length} ${waiting.length === 1 ? "student" : "students"}`
+              : "Still waiting on"}
+          </h2>
+          {students && waiting.length > 0 && (
+            <button type="button" className="sv-btn sv-btn-sm" onClick={onToggleHidden}>
+              {namesHidden ? "Show names" : "Hide names"}
+            </button>
+          )}
+        </div>
+        <p className="sv-hint">Only you see this list. Students are never told who has or has not answered.</p>
+        {studentsFailed && <p className="sv-hint">Could not load the student list.</p>}
+        {!students && !studentsFailed && <p className="sv-hint">Loading...</p>}
+        {students && waiting.length === 0 && <p className="sv-hint">Everyone has answered.</p>}
+        {students && waiting.length > 0 && !namesHidden && (
+          <ul className="sv-list">
+            {waiting.map((student) => (
+              <li key={student.uid}>
+                <span>{student.name || student.email}</span>
+                <span className="sv-muted">Not started</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
+  );
 }
 
 export default function SurveyDetail({ survey, justCreated, onPreview }) {
@@ -43,14 +63,10 @@ export default function SurveyDetail({ survey, justCreated, onPreview }) {
   const [allStudents, setAllStudents] = useState(null);
   const [studentsFailed, setStudentsFailed] = useState(false);
   const [namesHidden, setNamesHidden] = useState(false);
-  const [copied, setCopied] = useState("");
   const [error, setError] = useState("");
 
   useEffect(
-    () =>
-      watchResponses(survey.id, setResponses, (err) =>
-        setError("Could not load answers: " + err.message),
-      ),
+    () => watchResponses(survey.id, setResponses, (err) => setError(`Could not load answers: ${err.message}`)),
     [survey.id],
   );
 
@@ -64,94 +80,48 @@ export default function SurveyDetail({ survey, justCreated, onPreview }) {
     };
   }, []);
 
-  useEffect(() => {
-    if (!copied) return undefined;
-    const timer = setTimeout(() => setCopied(""), 2000);
-    return () => clearTimeout(timer);
-  }, [copied]);
-
   const isOpen = survey.status === "open";
-  const link =
-    typeof window === "undefined"
-      ? "/survey"
-      : `${window.location.origin}/survey`;
-  const message = buildMessage(survey, link);
-
-  // Filter down to targeted students if specific UIDs were selected
-  const targetSet =
-    survey.targetStudentUids && survey.targetStudentUids.length > 0
-      ? new Set(survey.targetStudentUids)
-      : null;
-  const students = allStudents
-    ? targetSet
-      ? allStudents.filter((s) => targetSet.has(s.uid))
-      : allStudents
-    : null;
-
+  const targetSet = survey.targetStudentUids?.length ? new Set(survey.targetStudentUids) : null;
+  const students = allStudents ? (targetSet ? allStudents.filter((s) => targetSet.has(s.uid)) : allStudents) : null;
   const answeredCount = responses?.length ?? 0;
   const answeredIds = new Set((responses ?? []).map((r) => r.uid));
-  const waiting = students
-    ? students.filter((s) => !answeredIds.has(s.uid))
-    : [];
+  const waiting = students ? students.filter((s) => !answeredIds.has(s.uid)) : [];
   const total = students?.length ?? 0;
-  const percent =
-    total > 0 ? Math.min(100, Math.round((answeredCount / total) * 100)) : 0;
-
+  const percent = total > 0 ? Math.min(100, Math.round((answeredCount / total) * 100)) : 0;
   const questions = survey.questions || [];
-
-  async function copy(text, which) {
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied(which);
-    } catch {
-      setError("Could not copy. Select the text and copy it yourself.");
-    }
-  }
+  const studentNamesByUid = Object.fromEntries(
+    (allStudents ?? []).map((s) => [s.uid, s.name || s.email || s.uid]),
+  );
 
   async function toggleStatus() {
     setError("");
     try {
       await setSurveyStatus(survey.id, isOpen ? "closed" : "open");
     } catch (err) {
-      setError("Could not change the survey: " + err.message);
+      setError(`Could not change the survey: ${err.message}`);
     }
   }
 
-  function handleDownload() {
-    if (responses)
-      downloadCsv(
-        csvFileName(survey.title),
-        responsesToCsv(responses, questions),
-      );
-  }
-
   const footer = (
-    <ActionBar
-      note={
-        isOpen ? "You can reopen it later." : "Students can no longer answer."
-      }
-    >
+    <ActionBar note={isOpen ? "You can reopen it later." : "Students can no longer answer."}>
       <button type="button" className="sv-btn" onClick={onPreview}>
         Preview as student
       </button>
       <button
         type="button"
         className="sv-btn"
-        onClick={handleDownload}
+        onClick={() =>
+          responses &&
+          downloadCsv(csvFileName(survey.title), responsesToCsv(responses, questions, studentNamesByUid))
+        }
         disabled={!responses}
       >
         Download CSV
       </button>
-
       <a className="sv-btn" href={`#survey/${survey.id}/groups`}>
         Match groups
       </a>
-
-      <button
-        type="button"
-        className="sv-btn sv-btn-primary"
-        onClick={toggleStatus}
-      >
+      <button type="button" className="sv-btn sv-btn-primary" onClick={toggleStatus}>
         {isOpen ? "Close survey" : "Reopen survey"}
       </button>
     </ActionBar>
@@ -169,15 +139,12 @@ export default function SurveyDetail({ survey, justCreated, onPreview }) {
             Monday to Sunday, {formatRange(survey.startHour, survey.endHour)}
           </p>
         </div>
-        <span className={isOpen ? "sv-badge sv-badge-open" : "sv-badge"}>
-          {isOpen ? "Open" : "Closed"}
-        </span>
+        <span className={isOpen ? "sv-badge sv-badge-open" : "sv-badge"}>{isOpen ? "Open" : "Closed"}</span>
       </div>
 
       {justCreated && (
         <div className="sv-banner" role="status">
-          Survey created. Students can see it now. Use Preview as student to
-          click through it.
+          Survey created. Students can see it now. Use Preview as student to click through it.
         </div>
       )}
       {error && (
@@ -210,49 +177,13 @@ export default function SurveyDetail({ survey, justCreated, onPreview }) {
         )}
       </div>
 
-      <div className="sv-two-col">
-        <div className="sv-card">
-          <div className="sv-card-head">
-            <h2 className="sv-h2">
-              {students
-                ? `Still waiting on ${waiting.length} ${waiting.length === 1 ? "student" : "students"}`
-                : "Still waiting on"}
-            </h2>
-            {students && waiting.length > 0 && (
-              <button
-                type="button"
-                className="sv-btn sv-btn-sm"
-                onClick={() => setNamesHidden(!namesHidden)}
-              >
-                {namesHidden ? "Show names" : "Hide names"}
-              </button>
-            )}
-          </div>
-          <p className="sv-hint">
-            Only you see this list. Students are never told who has or has not
-            answered.
-          </p>
-          {studentsFailed && (
-            <p className="sv-hint">Could not load the student list.</p>
-          )}
-          {!students && !studentsFailed && (
-            <p className="sv-hint">Loading...</p>
-          )}
-          {students && waiting.length === 0 && (
-            <p className="sv-hint">Everyone has answered.</p>
-          )}
-          {students && waiting.length > 0 && !namesHidden && (
-            <ul className="sv-list">
-              {waiting.map((student) => (
-                <li key={student.uid}>
-                  <span>{student.name || student.email}</span>
-                  <span className="sv-muted">Not started</span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      </div>
+      <WaitingCard
+        students={students}
+        studentsFailed={studentsFailed}
+        waiting={waiting}
+        namesHidden={namesHidden}
+        onToggleHidden={() => setNamesHidden((h) => !h)}
+      />
 
       <div className="sv-card">
         <h2 className="sv-h2">Answers</h2>
@@ -276,9 +207,7 @@ export default function SurveyDetail({ survey, justCreated, onPreview }) {
                   <tr key={r.uid}>
                     <td>{r.name || r.email}</td>
                     {questions.map((q) => (
-                      <td key={q.id}>
-                        {formatAnswerCell(q, r.answers?.[q.id])}
-                      </td>
+                      <td key={q.id}>{formatAnswerCell(q, r.answers?.[q.id], studentNamesByUid)}</td>
                     ))}
                   </tr>
                 ))}

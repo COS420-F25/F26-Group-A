@@ -1,0 +1,70 @@
+/* src/App.css — layout helpers layered over global.css tokens */
+.sv-ws-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.25rem 0.5rem 0.5rem;
+  margin-bottom: 0.25rem;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.sv-ws-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.sv-ws-chevron {
+  color: var(--subtext);
+  font-size: 0.75rem;
+}
+
+.sv-nav-link-content {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.sv-nav-hash {
+  color: var(--subtext);
+  font-weight: 600;
+}
+
+.sv-nav-item[aria-current="page"] .sv-nav-hash {
+  color: var(--accent);
+}
+
+.sv-foot-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.45rem 0.75rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--subtext);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sv-foot-btn:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.sv-center-screen {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background: var(--background);
+  color: var(--text);
+}

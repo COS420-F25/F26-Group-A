@@ -37,11 +37,7 @@ const answer = (uid, available, { ifNeeded = [], tags = ["Programming"], blockLi
   uid,
   name: ROSTER.find((s) => s.uid === uid).name,
   email: `${uid}@example.edu`,
-  answers: {
-    interests: tags,
-    availability: { available, ifNeeded },
-    blocklist: blockList,
-  },
+  answers: { interests: tags, availability: { available, ifNeeded }, blocklist: blockList },
   updatedAt: updatedAt ?? "2026-11-10T12:00:00Z",
 });
 
@@ -72,12 +68,7 @@ const DRAFT = {
   groups: [
     { id: "g1", name: "Group 1", memberIds: ["john-doe", "jane-doe", "john-smith", "jane-smith"], reviewed: true },
     { id: "g2", name: "Group 2", memberIds: ["john-roe", "jane-roe", "john-public", "sam-park"], reviewed: false },
-    {
-      id: "g3",
-      name: "Group 3",
-      memberIds: ["mary-major", "max-mustermann", "erika-mustermann", "joe-bloggs"],
-      reviewed: false,
-    },
+    { id: "g3", name: "Group 3", memberIds: ["mary-major", "max-mustermann", "erika-mustermann", "joe-bloggs"], reviewed: false },
     { id: "g4", name: "Group 4", memberIds: ["tom-brown", "richard-roe", "fred-bloggs", "alice-smith"], reviewed: false },
   ],
   unplaced: [
@@ -108,12 +99,8 @@ export function createDemoGroupService() {
     getStudents: async () => copy(ROSTER),
     getResponses: async () => copy(RESPONSES),
     getLatestRound: async () => copy(saved),
-    saveRound: async (surveyId, user, round) => {
-      saved = copy(round);
-    },
-    publishRound: async (surveyId, user, round) => {
-      saved = { ...copy(round), status: "published" };
-    },
+    saveRound: async (surveyId, user, round) => { saved = copy(round); },
+    publishRound: async (surveyId, user, round) => { saved = { ...copy(round), status: "published" }; },
     askForHours: async () => {},
   };
 }

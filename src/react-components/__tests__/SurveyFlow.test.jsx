@@ -5,8 +5,9 @@ import SurveyFlow from '@survey/SurveyFlow';
 import * as surveyService from '@survey/surveyService';
 
 jest.mock('@survey/surveyService', () => ({
-  getMyResponse: jest.fn().mockResolvedValue(null),
-  saveResponse: jest.fn().mockResolvedValue(),
+  getMyResponse: jest.fn(),
+  getStudents: jest.fn(),
+  saveResponse: jest.fn(),
 }), { virtual: true });
 
 describe('SurveyFlow Component', () => {
@@ -27,6 +28,9 @@ describe('SurveyFlow Component', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    surveyService.getMyResponse.mockResolvedValue(null);
+    surveyService.getStudents.mockResolvedValue([]);
+    surveyService.saveResponse.mockResolvedValue();
   });
 
   it('renders survey title and first step correctly', async () => {
@@ -50,7 +54,7 @@ describe('SurveyFlow Component', () => {
     await userEventSetup.click(screen.getByRole('button', { name: 'Continue' }));
 
     // Step 3: Blocklist
-    expect(await screen.findByTestId('block-list-step')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Block list' })).toBeInTheDocument();
     await userEventSetup.click(screen.getByRole('button', { name: 'Review answers' }));
 
     // Review Step

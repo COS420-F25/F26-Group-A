@@ -1,6 +1,11 @@
 import { Fragment, useRef } from "react";
 import { DAYS, hourLabel, slotId } from "@utils/slots";
 
+const IF_NEEDED_STYLE = {
+  background: "var(--sv-surface)",
+  border: "1px dashed var(--sv-accent)",
+};
+
 export default function AvailabilityGrid({
   startHour,
   endHour,
@@ -12,64 +17,44 @@ export default function AvailabilityGrid({
 }) {
   const latestVal = useRef(value);
   latestVal.current = value;
-
   const latestIfNeeded = useRef(ifNeededValue);
   latestIfNeeded.current = ifNeededValue;
+  const dragAction = useRef(null);
 
-  const actionType = useRef(null); // "available" | "ifNeeded" | "erase"
-
-  const hours = [];
-  for (let h = startHour; h < endHour; h++) hours.push(h);
+  const hours = Array.from({ length: Math.max(0, endHour - startHour) }, (_, i) => startHour + i);
 
   function determineAction(slot) {
-    if (mode === "paint") return "available";
-    if (mode === "ifNeeded") return "ifNeeded";
-    if (mode === "erase") return "erase";
-    if (latestVal.current.has(slot)) return "erase";
-    return "available";
+    if (mode === "paint" || mode === "ifNeeded" || mode === "erase") return mode === "paint" ? "available" : mode;
+    return latestVal.current.has(slot) ? "erase" : "available";
   }
 
   function applySlot(slot, action) {
-    const nextVal = new Set(latestVal.current);
+    const nextAvail = new Set(latestVal.current);
     const nextIfNeeded = new Set(latestIfNeeded.current);
-
-    if (action === "available") {
-      nextVal.add(slot);
-      nextIfNeeded.delete(slot);
-    } else if (action === "ifNeeded") {
-      nextIfNeeded.add(slot);
-      nextVal.delete(slot);
-    } else if (action === "erase") {
-      nextVal.delete(slot);
-      nextIfNeeded.delete(slot);
-    }
-
-    latestVal.current = nextVal;
+    nextAvail.delete(slot);
+    nextIfNeeded.delete(slot);
+    if (action === "available") nextAvail.add(slot);
+    if (action === "ifNeeded") nextIfNeeded.add(slot);
+    latestVal.current = nextAvail;
     latestIfNeeded.current = nextIfNeeded;
-    onChange(nextVal, nextIfNeeded);
+    onChange(nextAvail, nextIfNeeded);
   }
 
-  function slotFromEvent(target) {
-    return target?.closest?.("[data-slot]")?.dataset.slot ?? null;
-  }
+  const slotFromTarget = (el) => el?.closest?.("[data-slot]")?.dataset.slot ?? null;
 
   function handlePointerDown(e) {
     if (disabled) return;
-    const slot = slotFromEvent(e.target);
+    const slot = slotFromTarget(e.target);
     if (!slot) return;
-    actionType.current = determineAction(slot);
+    dragAction.current = determineAction(slot);
     e.currentTarget.setPointerCapture?.(e.pointerId);
-    applySlot(slot, actionType.current);
+    applySlot(slot, dragAction.current);
   }
 
   function handlePointerMove(e) {
-    if (actionType.current === null) return;
-    const slot = slotFromEvent(document.elementFromPoint(e.clientX, e.clientY));
-    if (slot) applySlot(slot, actionType.current);
-  }
-
-  function stopDragging() {
-    actionType.current = null;
+    if (!dragAction.current) return;
+    const slot = slotFromTarget(document.elementFromPoint(e.clientX, e.clientY));
+    if (slot) applySlot(slot, dragAction.current);
   }
 
   function handleClick(e) {
@@ -87,16 +72,11 @@ export default function AvailabilityGrid({
         data-disabled={disabled ? "true" : undefined}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
-        onPointerUp={stopDragging}
-        onPointerCancel={stopDragging}
+        onPointerUp={() => { dragAction.current = null; }}
+        onPointerCancel={() => { dragAction.current = null; }}
       >
         <div />
-        {DAYS.map((day) => (
-          <div key={day} className="sv-grid-day">
-            {day}
-          </div>
-        ))}
-
+        {DAYS.map((day) => <div key={day} className="sv-grid-day">{day}</div>)}
         {hours.map((hour) => (
           <Fragment key={hour}>
             <div className="sv-grid-time">{hourLabel(hour)}</div>
@@ -112,14 +92,7 @@ export default function AvailabilityGrid({
                   data-slot={slot}
                   data-on={isAvailable ? "true" : undefined}
                   data-if-needed={isIfNeeded ? "true" : undefined}
-                  style={
-                    isIfNeeded
-                      ? {
-                          background: "var(--sv-surface)",
-                          border: "1px dashed var(--sv-accent)",
-                        }
-                      : undefined
-                  }
+                  style={isIfNeeded ? IF_NEEDED_STYLE : undefined}
                   aria-pressed={isAvailable || isIfNeeded}
                   aria-label={`${day} ${hourLabel(hour)}`}
                   onClick={handleClick}

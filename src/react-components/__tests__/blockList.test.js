@@ -14,7 +14,7 @@ jest.mock("firebase/firestore", () => ({
   serverTimestamp: jest.fn(() => "mock-timestamp"),
 }));
 
-jest.mock("@authent/firebase", () => ({ db: {} }), { virtual: true });
+jest.mock("@authent/auth.js", () => ({ db: {} }), { virtual: true });
 jest.mock("@survey/surveyService", () => ({ getStudents: jest.fn() }));
 
 const entry = {

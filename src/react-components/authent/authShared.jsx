@@ -1,19 +1,11 @@
 import { useEffect, useState } from "react";
-import { navigate } from "@utils/navigate.js";
-import { signOutAndGoHome } from "@authent/signOutAndGoHome.js";
-import { createProfile } from "@authent/accounts";
-import { useUserProfile } from "@authent/useUserProfile";
-import { friendlyError } from "@authent/authErrors.js";
-import { authStyles as s, AUTH_CSS } from "@/styles/authStyles.js";
-
-// Pieces shared by the sign-in and sign-up screens.
+import { GoogleAuthProvider, signInWithPopup } from "firebase/auth";
+import { auth, createProfile, friendlyError, signOutAndGoHome, useUserProfile } from "@authent/auth.js";
+import { navigate } from "@utils/ui.jsx";
+import { AUTH_CSS, authStyles as s } from "../../styles/themeStyles.js";
 
 export const DESTINATIONS = { student: "/survey", instructor: "/instructor" };
-
-export function destinationFor(role) {
-  return DESTINATIONS[role] ?? DESTINATIONS.student;
-}
-
+export const destinationFor = (role) => DESTINATIONS[role] ?? DESTINATIONS.student;
 export { navigate };
 
 export const ROLE_OPTIONS = [
@@ -21,8 +13,10 @@ export const ROLE_OPTIONS = [
   { value: "instructor", label: "Instructor" },
 ];
 
-// Same as useUserProfile, plus: once the user is signed in and has a
-// role, send them to that role's page.
+export async function signInWithGoogle() {
+  await signInWithPopup(auth, new GoogleAuthProvider());
+}
+
 export function useRedirectWhenSignedIn() {
   const state = useUserProfile();
   const role = state.profile?.role;
@@ -49,20 +43,10 @@ export function AuthCard({ title, subtitle, children }) {
   );
 }
 
-export function TextField({
-  id,
-  label,
-  type = "text",
-  value,
-  onChange,
-  autoComplete,
-  required = true,
-}) {
+export function TextField({ id, label, type = "text", value, onChange, autoComplete, required = true }) {
   return (
     <div style={s.field}>
-      <label htmlFor={id} style={s.label}>
-        {label}
-      </label>
+      <label htmlFor={id} style={s.label}>{label}</label>
       <input
         id={id}
         type={type}
@@ -79,12 +63,7 @@ export function TextField({
 
 export function GoogleButton({ onClick }) {
   return (
-    <button
-      type="button"
-      className="auth-btn"
-      style={s.googleButton}
-      onClick={onClick}
-    >
+    <button type="button" className="auth-btn" style={s.googleButton} onClick={onClick}>
       Continue with Google
     </button>
   );
@@ -109,9 +88,7 @@ export function RolePicker({ role, setRole }) {
           <label
             key={r.value}
             className="auth-segment"
-            style={
-              role === r.value ? { ...s.segment, ...s.segmentOn } : s.segment
-            }
+            style={role === r.value ? { ...s.segment, ...s.segmentOn } : s.segment}
           >
             <input
               style={s.srOnly}
@@ -129,8 +106,6 @@ export function RolePicker({ role, setRole }) {
   );
 }
 
-// For a signed-in user who has no saved role yet (for example, first
-// Google sign-in, or an email sign-up where the instructor code failed).
 export function FinishSetup({ initialRole = "student", initialError = "" }) {
   const [role, setRole] = useState(initialRole);
   const [code, setCode] = useState("");
@@ -160,35 +135,15 @@ export function FinishSetup({ initialRole = "student", initialError = "" }) {
       <form style={s.form} onSubmit={handleSubmit}>
         <RolePicker role={role} setRole={setRole} />
         {role === "instructor" && (
-          <TextField
-            id="finish-code"
-            label="Instructor code"
-            type="password"
-            value={code}
-            onChange={setCode}
-          />
+          <TextField id="finish-code" label="Instructor code" type="password" value={code} onChange={setCode} />
         )}
-        {error && (
-          <p role="alert" style={s.errorText}>
-            {error}
-          </p>
-        )}
-        <button
-          type="submit"
-          className="auth-btn"
-          style={s.submitButton}
-          disabled={busy}
-        >
+        {error && <p role="alert" style={s.errorText}>{error}</p>}
+        <button type="submit" className="auth-btn" style={s.submitButton} disabled={busy}>
           {busy ? "Saving..." : "Continue"}
         </button>
       </form>
       <p style={s.altLine}>
-        <button
-          type="button"
-          className="auth-link"
-          style={s.linkButton}
-          onClick={signOutAndGoHome}
-        >
+        <button type="button" className="auth-link" style={s.linkButton} onClick={signOutAndGoHome}>
           Sign out
         </button>
       </p>

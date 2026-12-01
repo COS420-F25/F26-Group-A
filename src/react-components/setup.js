@@ -1,3 +1,1 @@
-// SETUP for JEST test suite
-
-import '@testing-library/jest-dom';
+import "@testing-library/jest-dom";

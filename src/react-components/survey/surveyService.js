@@ -11,30 +11,16 @@ import {
   updateDoc,
   where,
 } from "firebase/firestore";
-import { db } from "@authent/firebase";
-import { sortSlots } from "@utils/slots";
+import { db } from "@authent/auth.js";
 
 export const DEFAULT_QUESTIONS = [
-  {
-    id: "interests",
-    type: "interests",
-    label: "Interests & About You",
-    required: true,
-  },
+  { id: "interests", type: "interests", label: "Interests & About You", required: true },
   { id: "gender", type: "gender", label: "Gender", required: false },
-  {
-    id: "availability",
-    type: "availability",
-    label: "Availability",
-    required: true,
-  },
+  { id: "availability", type: "availability", label: "Availability", required: true },
   { id: "blocklist", type: "blocklist", label: "Block list", required: false },
 ];
 
-export async function sendSurvey(
-  user,
-  { title, description, questions, targetStudentUids, startHour, endHour },
-) {
+export async function sendSurvey(user, { title, description, questions, targetStudentUids, startHour, endHour }) {
   const ref = await addDoc(collection(db, "surveys"), {
     title: title.trim(),
     description: description.trim(),
@@ -49,34 +35,22 @@ export async function sendSurvey(
   return ref.id;
 }
 
-export function setSurveyStatus(surveyId, status) {
-  return updateDoc(doc(db, "surveys", surveyId), { status });
-}
+export const setSurveyStatus = (surveyId, status) => updateDoc(doc(db, "surveys", surveyId), { status });
 
 export function watchResponses(surveyId, onData, onError) {
   return onSnapshot(
     collection(db, "surveys", surveyId, "responses"),
-    (snap) => {
-      const list = snap.docs.map((d) => d.data());
-      list.sort((a, b) => (a.name ?? "").localeCompare(b.name ?? ""));
-      onData(list);
-    },
+    (snap) => onData(snap.docs.map((d) => d.data()).sort((a, b) => (a.name ?? "").localeCompare(b.name ?? ""))),
     onError,
   );
 }
 
 export async function getStudents() {
-  const snap = await getDocs(
-    query(collection(db, "users"), where("role", "==", "student")),
-  );
+  const snap = await getDocs(query(collection(db, "users"), where("role", "==", "student")));
   return snap.docs
     .map((d) => {
       const data = d.data();
-      return {
-        uid: d.id,
-        name: data.displayName || data.email || "",
-        email: data.email || "",
-      };
+      return { uid: d.id, name: data.displayName || data.email || "", email: data.email || "" };
     })
     .sort((a, b) => a.name.localeCompare(b.name));
 }
@@ -96,33 +70,14 @@ export function saveResponse(surveyId, user, profile, answers) {
   });
 }
 
-const seconds = (survey) =>
-  survey.createdAt?.seconds ?? Number.MAX_SAFE_INTEGER;
+const byNewest = (a, b) => (b.createdAt?.seconds ?? Number.MAX_SAFE_INTEGER) - (a.createdAt?.seconds ?? Number.MAX_SAFE_INTEGER);
 
-function watch(q, onData, onError) {
-  return onSnapshot(
-    q,
-    (snap) => {
-      const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-      list.sort((a, b) => seconds(b) - seconds(a));
-      onData(list);
-    },
-    onError,
-  );
+function watchSurveys(q, onData, onError) {
+  return onSnapshot(q, (snap) => onData(snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort(byNewest)), onError);
 }
 
-export function watchOpenSurveys(onData, onError) {
-  return watch(
-    query(collection(db, "surveys"), where("status", "==", "open")),
-    onData,
-    onError,
-  );
-}
+export const watchOpenSurveys = (onData, onError) =>
+  watchSurveys(query(collection(db, "surveys"), where("status", "==", "open")), onData, onError);
 
-export function watchMySurveys(uid, onData, onError) {
-  return watch(
-    query(collection(db, "surveys"), where("createdBy", "==", uid)),
-    onData,
-    onError,
-  );
-}
+export const watchMySurveys = (uid, onData, onError) =>
+  watchSurveys(query(collection(db, "surveys"), where("createdBy", "==", uid)), onData, onError);

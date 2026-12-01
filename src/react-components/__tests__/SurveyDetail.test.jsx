@@ -70,7 +70,8 @@ describe('SurveyDetail Component', () => {
     // csvFileName is mocked above, so it just adds ".csv" to the title
     expect(csvUtils.responsesToCsv).toHaveBeenCalledWith(
       [expect.objectContaining({ uid: 'u1', name: 'Alice' })],
-      mockSurvey.questions
+      mockSurvey.questions,
+      { u1: 'Alice', u2: 'Bob' }
     );
     expect(csvUtils.downloadCsv).toHaveBeenCalledWith('Advanced Physics.csv', 'csv-data');
   });

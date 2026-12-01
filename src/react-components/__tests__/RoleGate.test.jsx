@@ -2,10 +2,10 @@ import '@testing-library/jest-dom';
 import { render, screen } from '@testing-library/react';
 import RoleGate from '@/RoleGate.jsx';
 
-// Mock the named export `useUserProfile`
+// Mock the named export `useUserProfile` from `@authent/auth.js`
 const mockUseUserProfile = jest.fn();
 
-jest.mock('@authent/useUserProfile', () => ({
+jest.mock('@authent/auth.js', () => ({
   useUserProfile: () => mockUseUserProfile(),
 }));
 
