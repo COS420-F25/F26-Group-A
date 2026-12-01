@@ -1,9 +1,19 @@
 ---
-import Layout from "../layouts/MainLayout.astro";
+// src/pages/index.astro
+import App from "../App.jsx";
+import "../styles/global.css";
 ---
 
-<Layout pageTitle="StudyBuddies | Home">
-  <div class="TopSection h-2/4">
-    <h1>StudyBuddies Home Page</h1>
-  </div>
-</Layout>
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>App</title>
+    </head>
+    <body>
+        <div id="root">
+            <App client:only="react" />
+        </div>
+    </body>
+</html>
