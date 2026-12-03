@@ -1,6 +1,6 @@
 import '@testing-library/jest-dom';
 import { render, screen, fireEvent } from '@testing-library/react';
-import AvailabilityGrid from '@survey/AvailabilityGrid.jsx';
+import AvailabilityGrid, { AvailabilityLegend } from '@survey/AvailabilityGrid.jsx';
 
 describe('AvailabilityGrid Component', () => {
   const defaultProps = {
@@ -88,6 +88,81 @@ describe('AvailabilityGrid Component', () => {
       render(<AvailabilityGrid {...defaultProps} onChange={onChange} />);
       fireEvent.click(screen.getByRole('button', { name: /Mon 9 AM/i }), { detail: 1 });
       expect(onChange).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('offered and suggested cells', () => {
+    const weekdayMornings = ['Mon-09', 'Tue-09', 'Wed-09', 'Wed-10'];
+
+    it('a not-offered cell ignores a click', () => {
+      const onChange = jest.fn();
+      render(<AvailabilityGrid {...defaultProps} offeredWindows={weekdayMornings} onChange={onChange} mode="paint" />);
+
+      fireEvent.click(screen.getByRole('button', { name: /Sat 9 AM/ }), { detail: 0 });
+
+      expect(onChange).not.toHaveBeenCalled();
+    });
+
+    it('a drag across a not-offered cell does not mark it', () => {
+      const onChange = jest.fn();
+      render(<AvailabilityGrid {...defaultProps} offeredWindows={weekdayMornings} onChange={onChange} mode="paint" />);
+      const offered = screen.getByRole('button', { name: /Mon 9 AM/ });
+      const notOffered = screen.getByRole('button', { name: /Sat 9 AM/ });
+      document.elementFromPoint = jest.fn(() => notOffered);
+
+      fireEvent.pointerDown(offered);
+      fireEvent.pointerMove(offered);
+
+      expect(onChange).toHaveBeenCalledTimes(1);
+      expect([...onChange.mock.calls[0][0]]).toEqual(['Mon-09']);
+      delete document.elementFromPoint;
+    });
+
+    it('a not-offered cell says so in its label and is disabled', () => {
+      render(<AvailabilityGrid {...defaultProps} offeredWindows={weekdayMornings} />);
+
+      const cell = screen.getByRole('button', { name: 'Sat 9 AM, not offered' });
+      expect(cell).toBeDisabled();
+      expect(cell).toHaveAttribute('data-offered', 'false');
+    });
+
+    it('an offered cell keeps its plain label', () => {
+      render(<AvailabilityGrid {...defaultProps} offeredWindows={weekdayMornings} />);
+
+      expect(screen.getByRole('button', { name: 'Mon 9 AM' })).toBeEnabled();
+    });
+
+    it('with no offeredWindows every cell is offered', () => {
+      render(<AvailabilityGrid {...defaultProps} />);
+
+      expect(screen.getByRole('button', { name: 'Sun 11 AM' })).toBeEnabled();
+      expect(screen.queryByRole('button', { name: /not offered/ })).not.toBeInTheDocument();
+    });
+
+    it('a suggested cell says so in its label', () => {
+      render(<AvailabilityGrid {...defaultProps} offeredWindows={weekdayMornings} suggested={['Wed-10']} />);
+
+      const cell = screen.getByRole('button', { name: 'Wed 10 AM, suggested by your instructor' });
+      expect(cell).toHaveAttribute('data-suggested', 'true');
+    });
+
+    it('a suggested cell can still be painted', () => {
+      const onChange = jest.fn();
+      render(
+        <AvailabilityGrid {...defaultProps} offeredWindows={weekdayMornings} suggested={['Wed-10']} onChange={onChange} mode="ifNeeded" />,
+      );
+
+      fireEvent.click(screen.getByRole('button', { name: /Wed 10 AM/ }), { detail: 0 });
+
+      expect([...onChange.mock.calls[0][1]]).toEqual(['Wed-10']);
+    });
+
+    it('the legend names the four cell states', () => {
+      render(<AvailabilityLegend />);
+
+      for (const label of ['Available', 'If needed', 'Suggested by your instructor', 'Not offered']) {
+        expect(screen.getByText(label)).toBeInTheDocument();
+      }
     });
   });
 });
