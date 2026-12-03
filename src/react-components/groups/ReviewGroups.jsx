@@ -255,6 +255,12 @@ function NeedsGroupPanel({ unplaced, byId, groups, locked, menuFor, onOpenMenu, 
         const student = byId[entry.uid];
         if (!student) return null;
         const best = previewMove(student, groups, byId).find((o) => o.bestFit);
+        // Not built yet: this screen does not show which answer the student picked.
+        // The answer is on their response as hoursReply.choice ("added", "ownTime" or
+        // "instructorDecides"), and getResponses() already loads it. To know it answers the
+        // current request, compare hoursReply.forAskedAt with the request's askedAt using
+        // isAnswered() from groupMatchingRound.js. The askedAt kept in the round below is this
+        // browser's clock, not the server's, so read hourRequests/{uid} for the real one.
         const answeredAfter = entry.askedAt && student.updatedAt && toMillis(student.updatedAt) > toMillis(entry.askedAt);
         return (
           <div key={entry.uid} style={{ ...s.card, position: "relative", marginBottom: 10 }}>

@@ -1,21 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import AvailabilityGrid from "@survey/AvailabilityGrid";
 import BlockListStep from "@groups/BlockListStep.jsx";
-import { ActionBar, Page } from "@utils/ui.jsx";
+import { ActionBar, LockIcon, Page } from "@utils/ui.jsx";
 import { getMyResponse, getStudents, saveResponse } from "@survey/surveyService";
 
 const GENDER_OPTIONS = ["Woman", "Man", "Non-binary", "Prefer not to say"];
 const DEFAULT_INTERESTS = ["Math", "Programming", "Science", "Writing", "Engineering", "Design"];
 const QUESTION_ORDER = { gender: 1, interests: 2, text: 3, choice: 4 };
-
-function LockIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true">
-      <rect x="4" y="9" width="12" height="8" rx="2" fill="none" stroke="currentColor" strokeWidth="1.6" />
-      <path d="M7 9V6.5a3 3 0 016 0V9" fill="none" stroke="currentColor" strokeWidth="1.6" />
-    </svg>
-  );
-}
 
 function GeneralQuestionInput({ q, answer, onChange }) {
   if (q.type === "text") {
