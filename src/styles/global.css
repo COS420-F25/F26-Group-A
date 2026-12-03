@@ -770,6 +770,18 @@ textarea.sv-input {
   cursor: pointer;
 }
 
+/* Suggested comes before data-on so a cell the student has marked shows as marked. */
+.sv-cell[data-suggested="true"] {
+  background: color-mix(in srgb, var(--if-needed) 14%, var(--background));
+  border: 2px solid var(--if-needed);
+}
+
+.sv-cell[data-offered="false"] {
+  background: var(--surface-hover);
+  border-color: transparent;
+  cursor: default;
+}
+
 /* AvailabilityGrid sets data-on / data-if-needed. "If needed" cells also get
    an inline dashed style from the component, which wins over these rules. */
 .sv-cell[data-on="true"] {
@@ -810,6 +822,16 @@ textarea.sv-input {
 .sv-swatch-on {
   background: var(--accent);
   border-color: var(--accent);
+}
+
+.sv-swatch-suggested {
+  background: color-mix(in srgb, var(--if-needed) 14%, var(--background));
+  border: 2px solid var(--if-needed);
+}
+
+.sv-swatch-not-offered {
+  background: var(--surface-hover);
+  border-color: transparent;
 }
 
 /* =====================================================================
