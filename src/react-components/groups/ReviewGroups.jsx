@@ -299,6 +299,35 @@ function NeedsGroupPanel({ unplaced, byId, groups, locked, menuFor, onOpenMenu, 
   );
 }
 
+function AskHoursForm({ student, onSend, onCancel }) {
+  const [answerBy, setAnswerBy] = useState("");
+  const [missing, setMissing] = useState(false);
+
+  function submit(e) {
+    e.preventDefault();
+    if (!answerBy) return setMissing(true);
+    onSend(answerBy);
+  }
+
+  return (
+    <form aria-label={`Ask ${student.name} to add hours`} style={{ ...s.card, margin: "12px 0" }} onSubmit={submit} noValidate>
+      <p style={{ fontWeight: 600, margin: "0 0 4px" }}>Ask {student.name} to add hours</p>
+      <p style={s.muted}>
+        {student.name} will see &ldquo;{HOUR_REQUEST_MESSAGE}&rdquo; and the date below. No group and no classmate is named.
+      </p>
+      <div style={s.row}>
+        <label style={{ fontSize: 14 }}>
+          Answer by{" "}
+          <input type="date" className="sv-input" style={{ width: "auto" }} value={answerBy} onChange={(e) => { setAnswerBy(e.target.value); setMissing(false); }} />
+        </label>
+        <button type="submit" className="sv-btn sv-btn-sm sv-btn-primary">Send request</button>
+        <button type="button" className="sv-btn sv-btn-sm" onClick={onCancel}>Cancel</button>
+      </div>
+      {missing && <p className="sv-error" role="alert">Choose the date you need an answer by.</p>}
+    </form>
+  );
+}
+
 export default function ReviewGroups({ user, surveyId, service, strategy = "byScheduleAndInterests" }) {
   const { getSurvey, getStudents, getResponses, getLatestRound, saveRound, publishRound, askForHours } = service;
   const [state, dispatch] = useReducer(roundReducer, initialState);
@@ -311,6 +340,7 @@ export default function ReviewGroups({ user, surveyId, service, strategy = "bySc
   const [publishing, setPublishing] = useState(false);
   const [showPublishDialog, setShowPublishDialog] = useState(false);
   const [menuFor, setMenuFor] = useState(null);
+  const [askingUid, setAskingUid] = useState(null);
   const needsSave = useRef(false);
 
   const round = state.round;
@@ -393,16 +423,19 @@ export default function ReviewGroups({ user, surveyId, service, strategy = "bySc
     change({ type: "rematch", groups, unplaced });
   }
 
-  async function handleAsk(uid) {
-    setMenuFor(null);
+  async function handleAsk(uid, answerBy) {
+    setAskingUid(null);
     setError("");
     try {
       // The student cannot read classmates' hours, so the suggestion is worked out here and stored.
       const suggested = suggestWindowsFor(uid, students, offeredWindowsFor(survey));
-      await askForHours(surveyId, uid, { suggested });
+      await askForHours(surveyId, uid, { suggested, answerBy });
       needsSave.current = true;
       dispatch({ type: "askedForHours", uid, askedAt: new Date().toISOString() });
-      setNotice(`Asked ${byId[uid]?.name ?? "the student"} to add hours.`);
+      const name = byId[uid]?.name ?? "the student";
+      // Students can only save answers while the survey is open.
+      const reopen = survey?.status === "closed" ? ` The survey is closed. Reopen it so ${name} can answer.` : "";
+      setNotice(`Asked ${name} to add hours.${reopen}`);
     } catch (err) {
       setError(`Could not send the request: ${err.message}`);
     }
@@ -432,7 +465,7 @@ export default function ReviewGroups({ user, surveyId, service, strategy = "bySc
     student,
     options: previewMove(student, round.groups, byId),
     onMove: (groupId) => change({ type: "move", uid: student.uid, toGroupId: groupId, name: student.name }),
-    onAsk: () => handleAsk(student.uid),
+    onAsk: () => { setMenuFor(null); setAskingUid(student.uid); },
     onRemove: () => change({ type: "remove", uid: student.uid, name: student.name }),
     onClose: () => setMenuFor(null),
   });
@@ -460,6 +493,14 @@ export default function ReviewGroups({ user, surveyId, service, strategy = "bySc
       {error && !showPublishDialog && <p className="sv-error" role="alert">{error}</p>}
       {notice && <p className="sv-success">{notice}</p>}
       {saving && <p className="sv-hint">Saving...</p>}
+      {askingUid && byId[askingUid] && (
+        <AskHoursForm
+          key={askingUid}
+          student={byId[askingUid]}
+          onSend={(answerBy) => handleAsk(askingUid, answerBy)}
+          onCancel={() => setAskingUid(null)}
+        />
+      )}
 
       <div style={s.grid}>
         {round.groups.map((group) => (

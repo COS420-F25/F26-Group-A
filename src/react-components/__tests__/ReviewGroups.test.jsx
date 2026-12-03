@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import ReviewGroups from '@groups/ReviewGroups.jsx';
 
@@ -140,16 +140,72 @@ test('Mark reviewed updates the count', async () => {
   expect(screen.getByRole('status')).toHaveTextContent('2 of 3 groups reviewed');
 });
 
-test('asking for hours sends the request and shows it on the card', async () => {
+const openAskForm = async (u) => {
+  await u.click(screen.getByRole('button', { name: 'Place Joan in a group' }));
+  await u.click(screen.getByRole('menuitem', { name: /Ask Joan to add hours/ }));
+  return screen.getByRole('form', { name: 'Ask Joan to add hours' });
+};
+
+test('asking for hours sends the suggested windows and the chosen date, and shows it on the card', async () => {
   const u = userEvent.setup();
   await renderPage();
 
-  await u.click(screen.getByRole('button', { name: 'Place Joan in a group' }));
-  await u.click(screen.getByRole('menuitem', { name: /Ask Joan to add hours/ }));
+  const form = await openAskForm(u);
+  fireEvent.change(within(form).getByLabelText('Answer by'), { target: { value: '2026-11-13' } });
+  await u.click(within(form).getByRole('button', { name: 'Send request' }));
 
   // Tue 5 PM and Thu 5 PM are each free for four of Joan's classmates.
-  expect(service.askForHours).toHaveBeenCalledWith('s1', 'joan', { suggested: ['Tue-17', 'Thu-17'] });
+  expect(service.askForHours).toHaveBeenCalledWith('s1', 'joan', {
+    suggested: ['Tue-17', 'Thu-17'],
+    answerBy: '2026-11-13',
+  });
   expect(await screen.findByText(/Asked for hours/)).toBeInTheDocument();
+});
+
+test('the request is not sent without a date', async () => {
+  const u = userEvent.setup();
+  await renderPage();
+
+  const form = await openAskForm(u);
+  await u.click(within(form).getByRole('button', { name: 'Send request' }));
+
+  expect(service.askForHours).not.toHaveBeenCalled();
+  expect(within(form).getByRole('alert')).toHaveTextContent('Choose the date you need an answer by.');
+});
+
+test('cancelling the ask sends nothing', async () => {
+  const u = userEvent.setup();
+  await renderPage();
+
+  const form = await openAskForm(u);
+  await u.click(within(form).getByRole('button', { name: 'Cancel' }));
+
+  expect(service.askForHours).not.toHaveBeenCalled();
+  expect(screen.queryByRole('form', { name: 'Ask Joan to add hours' })).not.toBeInTheDocument();
+});
+
+test('a closed survey reminds the instructor to reopen it after asking', async () => {
+  const u = userEvent.setup();
+  await renderPage();
+
+  const form = await openAskForm(u);
+  fireEvent.change(within(form).getByLabelText('Answer by'), { target: { value: '2026-11-13' } });
+  await u.click(within(form).getByRole('button', { name: 'Send request' }));
+
+  expect(await screen.findByText(/The survey is closed. Reopen it so Joan can answer./)).toBeInTheDocument();
+});
+
+test('an open survey shows no reopen reminder after asking', async () => {
+  const u = userEvent.setup();
+  service.getSurvey.mockResolvedValue({ ...survey, status: 'open' });
+  await renderPage();
+
+  const form = await openAskForm(u);
+  fireEvent.change(within(form).getByLabelText('Answer by'), { target: { value: '2026-11-13' } });
+  await u.click(within(form).getByRole('button', { name: 'Send request' }));
+
+  expect(await screen.findByText('Asked Joan to add hours.')).toBeInTheDocument();
+  expect(screen.queryByText(/Reopen it/)).not.toBeInTheDocument();
 });
 
 test('a round without warnings publishes after confirmation', async () => {
