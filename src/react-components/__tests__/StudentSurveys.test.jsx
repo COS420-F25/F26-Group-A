@@ -52,7 +52,7 @@ describe('StudentSurveys Component', () => {
     const answers = { availability: { available: ['Mon-17'], ifNeeded: [] } };
     const serviceWith = ({ surveys = [closedSurvey], response }) => ({
       watchAllSurveys: (cb) => { cb(surveys); return () => {}; },
-      watchMyHoursRequest: (surveyId, uid, cb) => { cb(surveyId === 's2' ? request : null); return () => {}; },
+      watchMyHoursRequest: jest.fn((surveyId, uid, cb) => { cb(surveyId === 's2' ? request : null); return () => {}; }),
       getMyResponse: jest.fn().mockResolvedValue(response),
       saveResponse: jest.fn().mockResolvedValue(),
       saveHoursReply: jest.fn().mockResolvedValue(),
@@ -85,10 +85,13 @@ describe('StudentSurveys Component', () => {
 
     it('a request on a survey sent to other students is not shown', async () => {
       const surveys = [{ ...closedSurvey, targetStudentUids: ['someone-else'] }];
-      render(<StudentSurveys user={user} profile={profile} service={serviceWith({ surveys, response: { answers } })} />);
+      const service = serviceWith({ surveys, response: { answers } });
+      render(<StudentSurveys user={user} profile={profile} service={service} />);
 
       expect(await screen.findByText(/No surveys are open right now/)).toBeInTheDocument();
-      expect(screen.queryByText('Your instructor asked you to add hours')).not.toBeInTheDocument();
+      // The page must not even look up a request on a survey that was not sent to this student.
+      expect(service.watchMyHoursRequest).not.toHaveBeenCalled();
+      expect(service.getMyResponse).not.toHaveBeenCalled();
     });
 
     it('opening the request card shows the hours request page', async () => {
