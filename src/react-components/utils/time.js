@@ -4,5 +4,6 @@ export function toMillis(value) {
   if (!value) return 0;
   if (typeof value === "string") return Date.parse(value);
   if (value.toMillis) return value.toMillis();
-  return value.seconds ? value.seconds * 1000 : 0;
+  if (!value.seconds) return 0;
+  return value.seconds * 1000 + Math.floor((value.nanoseconds ?? 0) / 1e6);
 }

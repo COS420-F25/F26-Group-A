@@ -147,6 +147,8 @@ service cloud.firestore {
             || (
               request.resource.data.hoursReply is map
               && request.resource.data.hoursReply.keys().hasOnly(['choice', 'forAskedAt'])
+              && request.resource.data.hoursReply.keys().hasAll(['choice', 'forAskedAt'])
+              && request.resource.data.hoursReply.forAskedAt is timestamp
               && request.resource.data.hoursReply.choice in ['added', 'ownTime', 'instructorDecides']
             )
           );

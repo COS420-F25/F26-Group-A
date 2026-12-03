@@ -365,6 +365,12 @@ describe("isAnswered", () => {
     expect(isAnswered(request, null)).toBe(false);
   });
 
+  test("a timestamp that was turned into plain seconds and nanoseconds still matches the original", () => {
+    const original = { toMillis: () => 100250 };
+    const response = { hoursReply: { choice: "added", forAskedAt: { seconds: 100, nanoseconds: 250000000 } } };
+    expect(isAnswered({ askedAt: original }, response)).toBe(true);
+  });
+
   test("a string date and a Firestore timestamp for the same moment match", () => {
     const response = { hoursReply: { choice: "added", forAskedAt: "2026-11-06T15:00:00Z" } };
     expect(isAnswered({ askedAt: { toMillis: () => Date.parse("2026-11-06T15:00:00Z") } }, response)).toBe(true);

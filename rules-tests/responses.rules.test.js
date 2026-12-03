@@ -63,6 +63,21 @@ test("a student cannot put extra fields inside the hours reply", async () => {
   await assertFails(johnsResponse("open").set(responseOf("john", { hoursReply })));
 });
 
+test("a student cannot save an hours reply that does not name the request it answers", async () => {
+  await assertFails(johnsResponse("open").set(responseOf("john", { hoursReply: { choice: "added" } })));
+});
+
+test("a student cannot save an hours reply whose forAskedAt is not a timestamp", async () => {
+  const hoursReply = { choice: "added", forAskedAt: "2026-11-06" };
+  await assertFails(johnsResponse("open").set(responseOf("john", { hoursReply })));
+});
+
+test("a first save with mergeFields creates the response", async () => {
+  await assertSucceeds(
+    johnsResponse("open").set(responseOf("john"), { mergeFields: ["uid", "name", "email", "answers", "updatedAt"] }),
+  );
+});
+
 test("a student cannot save an hours reply that is not a map", async () => {
   await assertFails(johnsResponse("open").set(responseOf("john", { hoursReply: "added" })));
 });
