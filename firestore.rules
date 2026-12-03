@@ -124,6 +124,8 @@ service cloud.firestore {
           );
 
         // Students answer open surveys, and can change their answer while it is open.
+        // hoursReply is the student's answer to an hours request (hourRequests below).
+        // It is optional, and it names the request it answers with forAskedAt.
         allow create, update: if isStudent()
           && request.auth.uid == studentUid
           && get(/databases/$(database)/documents/surveys/$(surveyId)).data.status == 'open'
@@ -132,13 +134,22 @@ service cloud.firestore {
             'name',
             'email',
             'answers',
-            'updatedAt'
+            'updatedAt',
+            'hoursReply'
           ])
           && request.resource.data.uid == request.auth.uid
           && request.resource.data.updatedAt == request.time
           && request.resource.data.name is string
           && request.resource.data.email is string
-          && request.resource.data.answers is map;
+          && request.resource.data.answers is map
+          && (
+            !('hoursReply' in request.resource.data)
+            || (
+              request.resource.data.hoursReply is map
+              && request.resource.data.hoursReply.keys().hasOnly(['choice', 'forAskedAt'])
+              && request.resource.data.hoursReply.choice in ['added', 'ownTime', 'instructorDecides']
+            )
+          );
 
         allow delete: if false;
       }

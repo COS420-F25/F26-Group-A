@@ -8,6 +8,10 @@ import {
   suggestWindowsFor,
   addIfNeeded,
   isPending,
+  HOURS_REPLY,
+  applyHoursReply,
+  isAnswered,
+  offeredWindowsFor,
   byMatchingQuestions,
   strategyFor,
   rareAnswerFlags,
@@ -303,5 +307,84 @@ describe("strategyFor", () => {
     const people = ["p0", "p1", "p2"].map((uid) => student(uid, [], [], { answers: { "similarity-gender": "Man" } }));
     const score = strategyFor({ questions: [AVAILABILITY_QUESTION, gender] }, people);
     expect(score(people[0], [people[1], people[2]], [])).toBe(2);
+  });
+});
+
+describe("applyHoursReply", () => {
+  const answer = { available: ["Mon-17", "Mon-18"], ifNeeded: ["Thu-19"] };
+  const request = { uid: "me", askedAt: 1, suggested: ["Wed-18", "Wed-19"] };
+
+  test("adding suggested hours puts them in if-needed and leaves available hours alone", () => {
+    expect(applyHoursReply(answer, request, HOURS_REPLY.ADDED)).toEqual({
+      available: ["Mon-17", "Mon-18"],
+      ifNeeded: ["Wed-18", "Wed-19", "Thu-19"],
+    });
+  });
+
+  test("a suggested hour already marked available is not duplicated", () => {
+    const result = applyHoursReply({ available: ["Wed-18"], ifNeeded: [] }, request, HOURS_REPLY.ADDED);
+    expect(result).toEqual({ available: ["Wed-18"], ifNeeded: ["Wed-19"] });
+  });
+
+  test("choosing own time changes no hours", () => {
+    expect(applyHoursReply(answer, request, HOURS_REPLY.OWN_TIME)).toEqual(answer);
+  });
+
+  test("letting the instructor decide changes no hours", () => {
+    expect(applyHoursReply(answer, request, HOURS_REPLY.INSTRUCTOR_DECIDES)).toEqual(answer);
+  });
+
+  test("a request with no suggested field changes no hours", () => {
+    expect(applyHoursReply(answer, { uid: "me", askedAt: 1 }, HOURS_REPLY.ADDED)).toEqual(answer);
+  });
+
+  test("an old array-shaped answer is accepted", () => {
+    expect(applyHoursReply(["Mon-17"], request, HOURS_REPLY.OWN_TIME)).toEqual({ available: ["Mon-17"], ifNeeded: [] });
+  });
+
+  test("an unknown choice is rejected", () => {
+    expect(() => applyHoursReply(answer, request, "maybe")).toThrow("Unknown hours reply: maybe");
+  });
+});
+
+describe("isAnswered", () => {
+  const request = { uid: "me", askedAt: { seconds: 100 } };
+
+  test("a reply to this ask counts as answered", () => {
+    const response = { hoursReply: { choice: "ownTime", forAskedAt: { seconds: 100 } } };
+    expect(isAnswered(request, response)).toBe(true);
+  });
+
+  test("a reply to an earlier ask does not count", () => {
+    const response = { hoursReply: { choice: "ownTime", forAskedAt: { seconds: 50 } } };
+    expect(isAnswered(request, response)).toBe(false);
+  });
+
+  test("a response with no reply is not answered", () => {
+    expect(isAnswered(request, { answers: {} })).toBe(false);
+    expect(isAnswered(request, null)).toBe(false);
+  });
+
+  test("a string date and a Firestore timestamp for the same moment match", () => {
+    const response = { hoursReply: { choice: "added", forAskedAt: "2026-11-06T15:00:00Z" } };
+    expect(isAnswered({ askedAt: { toMillis: () => Date.parse("2026-11-06T15:00:00Z") } }, response)).toBe(true);
+  });
+});
+
+describe("offeredWindowsFor", () => {
+  test("a survey that lists offeredWindows offers exactly those", () => {
+    expect(offeredWindowsFor({ offeredWindows: ["Mon-17", "Wed-18"], startHour: 8, endHour: 22 })).toEqual(["Mon-17", "Wed-18"]);
+  });
+
+  test("a survey with no offeredWindows offers every day between its start and end hour", () => {
+    const offered = offeredWindowsFor({ startHour: 17, endHour: 19 });
+    expect(offered).toHaveLength(14);
+    expect(offered).toContain("Mon-17");
+    expect(offered).toContain("Sun-18");
+    expect(offered).not.toContain("Mon-19");
+  });
+
+  test("a survey with no hours at all gives null, meaning nothing is known", () => {
+    expect(offeredWindowsFor({})).toBeNull();
   });
 });
