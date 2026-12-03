@@ -6,6 +6,23 @@ const IF_NEEDED_STYLE = {
   border: "1px dashed var(--sv-accent)",
 };
 
+const toSet = (slots) => (slots instanceof Set ? slots : new Set(slots));
+
+// The four cell states of the hours request screen, in the order the mockup shows them.
+export function AvailabilityLegend() {
+  return (
+    <div className="sv-legend">
+      <span><i className="sv-swatch sv-swatch-on" /> Available</span>
+      <span><i className="sv-swatch" style={{ border: "2px dashed var(--sv-accent)" }} /> If needed</span>
+      <span><i className="sv-swatch sv-swatch-suggested" /> Suggested by your instructor</span>
+      <span><i className="sv-swatch sv-swatch-not-offered" /> Not offered</span>
+    </div>
+  );
+}
+
+// offeredWindows: slots the instructor offers. Leave it out and every cell is offered.
+// suggested: slots the instructor suggested. They are highlighted and stay paintable.
+// Follow-up: the DCD wants value and onChange as TimeSlot[]. This still uses two Sets.
 export default function AvailabilityGrid({
   startHour,
   endHour,
@@ -14,7 +31,12 @@ export default function AvailabilityGrid({
   onChange,
   disabled = false,
   mode,
+  offeredWindows,
+  suggested = [],
 }) {
+  const offered = offeredWindows == null ? null : toSet(offeredWindows);
+  const suggestedSlots = toSet(suggested);
+  const isOffered = (slot) => offered === null || offered.has(slot);
   const latestVal = useRef(value);
   latestVal.current = value;
   const latestIfNeeded = useRef(ifNeededValue);
@@ -29,6 +51,7 @@ export default function AvailabilityGrid({
   }
 
   function applySlot(slot, action) {
+    if (!isOffered(slot)) return;
     const nextAvail = new Set(latestVal.current);
     const nextIfNeeded = new Set(latestIfNeeded.current);
     nextAvail.delete(slot);
@@ -45,7 +68,7 @@ export default function AvailabilityGrid({
   function handlePointerDown(e) {
     if (disabled) return;
     const slot = slotFromTarget(e.target);
-    if (!slot) return;
+    if (!slot || !isOffered(slot)) return;
     dragAction.current = determineAction(slot);
     e.currentTarget.setPointerCapture?.(e.pointerId);
     applySlot(slot, dragAction.current);
@@ -84,6 +107,9 @@ export default function AvailabilityGrid({
               const slot = slotId(day, hour);
               const isAvailable = value.has(slot);
               const isIfNeeded = ifNeededValue.has(slot);
+              const notOffered = !isOffered(slot);
+              const isSuggested = !notOffered && suggestedSlots.has(slot);
+              const note = notOffered ? ", not offered" : isSuggested ? ", suggested by your instructor" : "";
               return (
                 <button
                   key={slot}
@@ -92,9 +118,12 @@ export default function AvailabilityGrid({
                   data-slot={slot}
                   data-on={isAvailable ? "true" : undefined}
                   data-if-needed={isIfNeeded ? "true" : undefined}
+                  data-offered={notOffered ? "false" : undefined}
+                  data-suggested={isSuggested ? "true" : undefined}
+                  disabled={notOffered}
                   style={isIfNeeded ? IF_NEEDED_STYLE : undefined}
                   aria-pressed={isAvailable || isIfNeeded}
-                  aria-label={`${day} ${hourLabel(hour)}`}
+                  aria-label={`${day} ${hourLabel(hour)}${note}`}
                   onClick={handleClick}
                 />
               );

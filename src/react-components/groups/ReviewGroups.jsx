@@ -15,8 +15,10 @@ import {
   studentsFromSurvey,
   unplacedReason,
 } from "@groups/groupRounds";
+import { offeredWindowsFor, suggestWindowsFor } from "@groups/groupMatchingRound";
 import { initialState, roundReducer } from "@groups/groupRoundReducer";
 import PublishGroupDialog from "@groups/PublishGroupDialog";
+import { toMillis } from "@utils/time";
 import { Breadcrumb, Page } from "@utils/ui.jsx";
 
 const LIFECYCLE = ["Set up", "Collect responses", "Match", "Review", "Publish"];
@@ -61,13 +63,6 @@ const s = {
   bestBadge: { marginLeft: 6, fontSize: 11, padding: "1px 6px", borderRadius: 4, background: "color-mix(in srgb, var(--success) 15%, transparent)", color: color.success },
   menuAction: { display: "block", width: "100%", textAlign: "left", background: "none", border: "none", color: color.text, cursor: "pointer", fontSize: 13, padding: "4px 0" },
 };
-
-function toMillis(value) {
-  if (!value) return 0;
-  if (typeof value === "string") return Date.parse(value);
-  if (value.toMillis) return value.toMillis();
-  return value.seconds ? value.seconds * 1000 : 0;
-}
 
 const formatDay = (value) => new Date(toMillis(value)).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
 
@@ -260,6 +255,12 @@ function NeedsGroupPanel({ unplaced, byId, groups, locked, menuFor, onOpenMenu, 
         const student = byId[entry.uid];
         if (!student) return null;
         const best = previewMove(student, groups, byId).find((o) => o.bestFit);
+        // Not built yet: this screen does not show which answer the student picked.
+        // The answer is on their response as hoursReply.choice ("added", "ownTime" or
+        // "instructorDecides"), and getResponses() already loads it. To know it answers the
+        // current request, compare hoursReply.forAskedAt with the request's askedAt using
+        // isAnswered() from groupMatchingRound.js. The askedAt kept in the round below is this
+        // browser's clock, not the server's, so read hourRequests/{uid} for the real one.
         const answeredAfter = entry.askedAt && student.updatedAt && toMillis(student.updatedAt) > toMillis(entry.askedAt);
         return (
           <div key={entry.uid} style={{ ...s.card, position: "relative", marginBottom: 10 }}>
@@ -304,10 +305,40 @@ function NeedsGroupPanel({ unplaced, byId, groups, locked, menuFor, onOpenMenu, 
   );
 }
 
+function AskHoursForm({ student, onSend, onCancel }) {
+  const [answerBy, setAnswerBy] = useState("");
+  const [missing, setMissing] = useState(false);
+
+  function submit(e) {
+    e.preventDefault();
+    if (!answerBy) return setMissing(true);
+    onSend(answerBy);
+  }
+
+  return (
+    <form aria-label={`Ask ${student.name} to add hours`} style={{ ...s.card, margin: "12px 0" }} onSubmit={submit} noValidate>
+      <p style={{ fontWeight: 600, margin: "0 0 4px" }}>Ask {student.name} to add hours</p>
+      <p style={s.muted}>
+        {student.name} will see &ldquo;{HOUR_REQUEST_MESSAGE}&rdquo; and the date below. No group and no classmate is named.
+      </p>
+      <div style={s.row}>
+        <label style={{ fontSize: 14 }}>
+          Answer by{" "}
+          <input type="date" className="sv-input" style={{ width: "auto" }} value={answerBy} onChange={(e) => { setAnswerBy(e.target.value); setMissing(false); }} />
+        </label>
+        <button type="submit" className="sv-btn sv-btn-sm sv-btn-primary">Send request</button>
+        <button type="button" className="sv-btn sv-btn-sm" onClick={onCancel}>Cancel</button>
+      </div>
+      {missing && <p className="sv-error" role="alert">Choose the date you need an answer by.</p>}
+    </form>
+  );
+}
+
 export default function ReviewGroups({ user, surveyId, service, strategy = "byScheduleAndInterests" }) {
   const { getSurvey, getStudents, getResponses, getLatestRound, saveRound, publishRound, askForHours } = service;
   const [state, dispatch] = useReducer(roundReducer, initialState);
   const [students, setStudents] = useState(null);
+  const [survey, setSurvey] = useState(null);
   const [loadError, setLoadError] = useState("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -315,6 +346,7 @@ export default function ReviewGroups({ user, surveyId, service, strategy = "bySc
   const [publishing, setPublishing] = useState(false);
   const [showPublishDialog, setShowPublishDialog] = useState(false);
   const [menuFor, setMenuFor] = useState(null);
+  const [askingUid, setAskingUid] = useState(null);
   const needsSave = useRef(false);
 
   const round = state.round;
@@ -335,6 +367,7 @@ export default function ReviewGroups({ user, surveyId, service, strategy = "bySc
 
         const list = studentsFromSurvey(surveyDoc, roster, responses);
         setStudents(list);
+        setSurvey(surveyDoc);
 
         if (saved && saved.status !== "published") {
           dispatch({ type: "load", round: reconcileRound(saved, list) });
@@ -396,14 +429,19 @@ export default function ReviewGroups({ user, surveyId, service, strategy = "bySc
     change({ type: "rematch", groups, unplaced });
   }
 
-  async function handleAsk(uid) {
-    setMenuFor(null);
+  async function handleAsk(uid, answerBy) {
+    setAskingUid(null);
     setError("");
     try {
-      await askForHours(surveyId, uid);
+      // The student cannot read classmates' hours, so the suggestion is worked out here and stored.
+      const suggested = suggestWindowsFor(uid, students, offeredWindowsFor(survey));
+      await askForHours(surveyId, uid, { suggested, answerBy });
       needsSave.current = true;
       dispatch({ type: "askedForHours", uid, askedAt: new Date().toISOString() });
-      setNotice(`Asked ${byId[uid]?.name ?? "the student"} to add hours.`);
+      const name = byId[uid]?.name ?? "the student";
+      // Students can only save answers while the survey is open.
+      const reopen = survey?.status === "closed" ? ` The survey is closed. Reopen it so ${name} can answer.` : "";
+      setNotice(`Asked ${name} to add hours.${reopen}`);
     } catch (err) {
       setError(`Could not send the request: ${err.message}`);
     }
@@ -433,7 +471,7 @@ export default function ReviewGroups({ user, surveyId, service, strategy = "bySc
     student,
     options: previewMove(student, round.groups, byId),
     onMove: (groupId) => change({ type: "move", uid: student.uid, toGroupId: groupId, name: student.name }),
-    onAsk: () => handleAsk(student.uid),
+    onAsk: () => { setMenuFor(null); setAskingUid(student.uid); },
     onRemove: () => change({ type: "remove", uid: student.uid, name: student.name }),
     onClose: () => setMenuFor(null),
   });
@@ -461,6 +499,14 @@ export default function ReviewGroups({ user, surveyId, service, strategy = "bySc
       {error && !showPublishDialog && <p className="sv-error" role="alert">{error}</p>}
       {notice && <p className="sv-success">{notice}</p>}
       {saving && <p className="sv-hint">Saving...</p>}
+      {askingUid && byId[askingUid] && (
+        <AskHoursForm
+          key={askingUid}
+          student={byId[askingUid]}
+          onSend={(answerBy) => handleAsk(askingUid, answerBy)}
+          onCancel={() => setAskingUid(null)}
+        />
+      )}
 
       <div style={s.grid}>
         {round.groups.map((group) => (
