@@ -64,3 +64,12 @@ export function Breadcrumb({ steps, current, onSelect, label = "Progress" }) {
     </nav>
   );
 }
+
+export function LockIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true">
+      <rect x="4" y="9" width="12" height="8" rx="2" fill="none" stroke="currentColor" strokeWidth="1.6" />
+      <path d="M7 9V6.5a3 3 0 016 0V9" fill="none" stroke="currentColor" strokeWidth="1.6" />
+    </svg>
+  );
+}

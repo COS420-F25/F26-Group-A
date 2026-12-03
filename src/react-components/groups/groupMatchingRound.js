@@ -41,6 +41,12 @@ function compactRange([from, to]) {
   return start.slice(-3) === end.slice(-3) ? `${start.slice(0, -3)}–${end}` : `${start}–${end}`;
 }
 
+// "Wed-18" -> "Wed 6–7 PM": one offered hour, written as a range.
+export function windowLabel(slot) {
+  const [day, hour] = slot.split("-");
+  return `${day} ${compactRange([Number(hour), Number(hour) + 1])}`;
+}
+
 function dayList(days) {
   if (days.length === 1) return days[0];
   const first = DAYS.indexOf(days[0]);
