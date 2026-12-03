@@ -45,8 +45,8 @@ service cloud.firestore {
 
     // users/{uid}: one profile per account
     match /users/{uid} {
-      // You can read your own profile. Instructors can read any profile.
-      allow read: if signedIn() && (request.auth.uid == uid || isInstructor());
+      // You can read your own profile, any student profile if you have a profile, or any profile if you are an instructor.
+      allow read: if signedIn() && (request.auth.uid == uid || isInstructor() || (hasProfile() && resource.data.role == 'student'));
 
       // You can create your own profile once. A student needs no code.
       // An instructor must send the right code.

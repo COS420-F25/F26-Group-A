@@ -6,13 +6,14 @@ import RoleGate from "@/RoleGate.jsx";
 import FirebaseAuth from "@authent/FirebaseAuth.jsx";
 import InstructorSurveys from "@survey/InstructorSurveys";
 import StudentSurveys from "@survey/StudentSurveys";
+import InstructorHome from "@screens/InstructorHome.jsx";
 import "./styles/App.css";
 
 const NAV = {
   instructor: [
-    { id: "home", label: "reflection-groups", href: "#home" },
-    { id: "surveys", label: "sent-surveys", href: "#surveys" },
-    { id: "create", label: "create-survey", href: "#create" },
+    { id: "home", label: "Home", href: "#home" },
+    { id: "surveys", label: "Sent Surveys", href: "#surveys" },
+    { id: "create", label: "Create Surveys", href: "#create" },
   ],
   student: [
     { id: "surveys", label: "surveys", href: "#surveys" },
@@ -21,7 +22,7 @@ const NAV = {
 };
 
 const START = {
-  instructor: "surveys",
+  instructor: "home",
   student: "surveys",
 };
 
@@ -63,6 +64,7 @@ function screenFor(role, section, { user, profile }) {
   if (role === "instructor") {
     switch (section) {
       case "home":
+        return <InstructorHome user={user} profile={profile} />;
       case "surveys":
       case "create":
       case "survey":
@@ -129,8 +131,7 @@ export default function App() {
         <aside className="sv-sidebar" aria-label="Sidebar">
           <div className="sv-ws-header">
             <span className="sv-ws-title">
-              <span className="sv-ws-chevron" aria-hidden="true">⌄</span>
-              <span>COS420</span>
+              <span>StudyBuddies</span>
             </span>
           </div>
 
@@ -147,7 +148,6 @@ export default function App() {
                   className="sv-nav-item"
                 >
                   <span className="sv-nav-link-content">
-                    <span className="sv-nav-hash" aria-hidden="true">#</span>
                     <span>{item.label}</span>
                   </span>
                 </a>
