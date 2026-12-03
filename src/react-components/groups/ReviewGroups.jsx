@@ -15,8 +15,10 @@ import {
   studentsFromSurvey,
   unplacedReason,
 } from "@groups/groupRounds";
+import { offeredWindowsFor, suggestWindowsFor } from "@groups/groupMatchingRound";
 import { initialState, roundReducer } from "@groups/groupRoundReducer";
 import PublishGroupDialog from "@groups/PublishGroupDialog";
+import { toMillis } from "@utils/time";
 import { Breadcrumb, Page } from "@utils/ui.jsx";
 
 const LIFECYCLE = ["Set up", "Collect responses", "Match", "Review", "Publish"];
@@ -61,13 +63,6 @@ const s = {
   bestBadge: { marginLeft: 6, fontSize: 11, padding: "1px 6px", borderRadius: 4, background: "color-mix(in srgb, var(--success) 15%, transparent)", color: color.success },
   menuAction: { display: "block", width: "100%", textAlign: "left", background: "none", border: "none", color: color.text, cursor: "pointer", fontSize: 13, padding: "4px 0" },
 };
-
-function toMillis(value) {
-  if (!value) return 0;
-  if (typeof value === "string") return Date.parse(value);
-  if (value.toMillis) return value.toMillis();
-  return value.seconds ? value.seconds * 1000 : 0;
-}
 
 const formatDay = (value) => new Date(toMillis(value)).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
 
@@ -308,6 +303,7 @@ export default function ReviewGroups({ user, surveyId, service, strategy = "bySc
   const { getSurvey, getStudents, getResponses, getLatestRound, saveRound, publishRound, askForHours } = service;
   const [state, dispatch] = useReducer(roundReducer, initialState);
   const [students, setStudents] = useState(null);
+  const [survey, setSurvey] = useState(null);
   const [loadError, setLoadError] = useState("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -335,6 +331,7 @@ export default function ReviewGroups({ user, surveyId, service, strategy = "bySc
 
         const list = studentsFromSurvey(surveyDoc, roster, responses);
         setStudents(list);
+        setSurvey(surveyDoc);
 
         if (saved && saved.status !== "published") {
           dispatch({ type: "load", round: reconcileRound(saved, list) });
@@ -400,7 +397,9 @@ export default function ReviewGroups({ user, surveyId, service, strategy = "bySc
     setMenuFor(null);
     setError("");
     try {
-      await askForHours(surveyId, uid);
+      // The student cannot read classmates' hours, so the suggestion is worked out here and stored.
+      const suggested = suggestWindowsFor(uid, students, offeredWindowsFor(survey));
+      await askForHours(surveyId, uid, { suggested });
       needsSave.current = true;
       dispatch({ type: "askedForHours", uid, askedAt: new Date().toISOString() });
       setNotice(`Asked ${byId[uid]?.name ?? "the student"} to add hours.`);

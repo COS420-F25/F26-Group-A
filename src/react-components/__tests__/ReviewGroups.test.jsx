@@ -147,7 +147,8 @@ test('asking for hours sends the request and shows it on the card', async () => 
   await u.click(screen.getByRole('button', { name: 'Place Joan in a group' }));
   await u.click(screen.getByRole('menuitem', { name: /Ask Joan to add hours/ }));
 
-  expect(service.askForHours).toHaveBeenCalledWith('s1', 'joan');
+  // Tue 5 PM and Thu 5 PM are each free for four of Joan's classmates.
+  expect(service.askForHours).toHaveBeenCalledWith('s1', 'joan', { suggested: ['Tue-17', 'Thu-17'] });
   expect(await screen.findByText(/Asked for hours/)).toBeInTheDocument();
 });
 

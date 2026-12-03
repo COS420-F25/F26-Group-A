@@ -56,11 +56,14 @@ export async function publishRound(surveyId, user, round) {
   await batch.commit();
 }
 
-export async function askForHours(surveyId, uid) {
+// setDoc replaces any earlier request, so asking again starts a fresh one.
+export async function askForHours(surveyId, uid, { suggested = [], answerBy } = {}) {
   return setDoc(doc(await database(), "surveys", surveyId, "hourRequests", uid), {
     uid,
     message: HOUR_REQUEST_MESSAGE,
     askedAt: serverTimestamp(),
+    suggested,
+    ...(answerBy ? { answerBy } : {}),
   });
 }
 

@@ -1,4 +1,5 @@
 import { DAYS, hourLabel, slotId, sortSlots } from "@utils/slots";
+import { toMillis } from "@utils/time";
 
 const WEEKDAYS = DAYS.slice(0, 5);
 const WEEKEND = DAYS.slice(5);
@@ -177,6 +178,33 @@ export function addIfNeeded(answer, windows) {
 }
 
 export const isPending = (request) => Boolean(request) && !request.reply && !request.closedAt;
+
+// The three answers a student can give to an hours request.
+export const HOURS_REPLY = { ADDED: "added", OWN_TIME: "ownTime", INSTRUCTOR_DECIDES: "instructorDecides" };
+
+// The student's availability answer after they pick a choice. Only "added"
+// changes hours, and it only adds the request's suggested hours as if-needed.
+export function applyHoursReply(answer, request, choice) {
+  if (!Object.values(HOURS_REPLY).includes(choice)) throw new Error(`Unknown hours reply: ${choice}`);
+  const windows = choice === HOURS_REPLY.ADDED ? (request?.suggested ?? []) : [];
+  return addIfNeeded(answer, windows);
+}
+
+// A reply is stored on the student's response and names the ask it answers.
+// If the instructor asks again, askedAt changes and the old reply stops counting.
+export function isAnswered(request, response) {
+  const repliedTo = toMillis(response?.hoursReply?.forAskedAt);
+  return repliedTo !== 0 && repliedTo === toMillis(request?.askedAt);
+}
+
+// Provisional: surveys do not store offeredWindows yet (the DCD says they will).
+// Until the survey builder writes it, every day between startHour and endHour
+// counts as offered. Returns null when the survey has neither.
+export function offeredWindowsFor(survey) {
+  if (Array.isArray(survey?.offeredWindows)) return survey.offeredWindows;
+  if (!Number.isInteger(survey?.startHour) || !Number.isInteger(survey?.endHour)) return null;
+  return block(DAYS, survey.startHour, survey.endHour);
+}
 
 function answerValues(student, q) {
   const value = student.answers?.[q.id];

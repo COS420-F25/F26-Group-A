@@ -12,7 +12,8 @@
     "astro": "astro",
     "host": "astro dev --host",
     "test": "jest",
-    "test:cov": "jest --coverage"
+    "test:cov": "jest --coverage",
+    "test:rules": "firebase emulators:exec --only firestore --project demo-studybuddies \"jest --config jest.rules.config.json\""
   },
   "dependencies": {
     "@astrojs/react": "^7.1.1",
@@ -38,10 +39,12 @@
     "@babel/core": "^8.1.0",
     "@babel/preset-env": "^8.0.7",
     "@babel/preset-react": "^8.0.1",
+    "@firebase/rules-unit-testing": "^2.0.7",
     "@testing-library/jest-dom": "^7.0.1",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.8",
     "babel-jest": "^30.5.2",
+    "firebase-tools": "^14.27.0",
     "jest": "^30.5.2",
     "jest-environment-jsdom": "^30.5.2",
     "jsdom": "^30.1.3"
@@ -68,6 +71,10 @@
     "coverageReporters": [
       "text",
       "html"
+    ],
+    "testPathIgnorePatterns": [
+      "/node_modules/",
+      "<rootDir>/rules-tests/"
     ]
   }
 }
