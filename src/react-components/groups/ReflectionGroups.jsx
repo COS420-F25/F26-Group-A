@@ -3,6 +3,9 @@ import { slotLabel } from "@groups/groupRounds";
 import { loadReflectionGroups } from "@groups/reflectionGroupsService";
 import { Page } from "@utils/ui.jsx";
 
+const PREVIEW_STUDENT_NAME = "Jack Doe";
+const PREVIEW_STUDENT_UID = "jack-doe";
+
 function MeetingOptions({ slots, usesCurrentAvailability }) {
   return (
     <div className="rg-meeting">
@@ -27,27 +30,81 @@ function MeetingOptions({ slots, usesCurrentAvailability }) {
   );
 }
 
-function GroupCard({ group }) {
+function GroupCard({ group, viewerUid, onOpenChannel }) {
   const memberCount = group.members.length;
 
   return (
     <article className="sv-card">
-      <header className="sv-card-head">
-        <h2 className="sv-h2">{group.name}</h2>
-        <span className="sv-muted sv-small">{memberCount} {memberCount === 1 ? "member" : "members"}</span>
+      <header className="sv-card-head sv-row">
+        <div className="sv-row">
+          <h2 className="sv-h2">{viewerUid ? `Your reflection group: ${group.name}` : group.name}</h2>
+          <span className="sv-muted sv-small">{memberCount} {memberCount === 1 ? "member" : "members"}</span>
+        </div>
+        <button
+          type="button"
+          className="sv-link"
+          aria-label={`Open Channel for ${group.name}`}
+          onClick={() => onOpenChannel(group.id)}
+        >
+          Open Channel <span aria-hidden="true">&gt;</span>
+        </button>
       </header>
       <ul className="sv-chips" aria-label={group.name + " members"}>
-        {group.members.map(({ uid, name }) => <li className="sv-badge" key={uid}>{name}</li>)}
+        {group.members.map(({ uid, name }) => (
+          <li className="sv-badge" key={uid}>{name}{uid === viewerUid && " (you)"}</li>
+        ))}
       </ul>
       <MeetingOptions slots={group.meetingSlots} usesCurrentAvailability={group.usesCurrentAvailability} />
     </article>
   );
 }
 
-export default function ReflectionGroups({ instructorUid }) {
+function StudentNote({ note }) {
+  return (
+    <section className="sv-card rg-note" aria-labelledby="rg-note-heading">
+      <h2 className="sv-h2" id="rg-note-heading">Note to students</h2>
+      <p>{note || "No note was saved for this round."}</p>
+    </section>
+  );
+}
+
+function StudentPreview({ round, onOpenChannel }) {
+  const previewName = PREVIEW_STUDENT_NAME.toLowerCase();
+  const assignments = round.groups.flatMap((group) =>
+    group.members
+      .filter(({ uid, name }) => uid === PREVIEW_STUDENT_UID || name.trim().toLowerCase() === previewName)
+      .map(({ uid }) => ({ group, uid })),
+  );
+
+  // The demo has a stable UID. Live rosters can use a matching display name.
+  const uidMatches = assignments.filter(({ uid }) => uid === PREVIEW_STUDENT_UID);
+  const matches = uidMatches.length ? uidMatches : assignments;
+
+  if (matches.length !== 1) {
+    return (
+      <p className="sv-hint rg-status" role="status">
+        {matches.length === 0
+          ? `${PREVIEW_STUDENT_NAME} does not have a published group in this round.`
+          : `More than one published assignment matches ${PREVIEW_STUDENT_NAME}.`}
+      </p>
+    );
+  }
+
+  const [{ group, uid }] = matches;
+  return (
+    <>
+      <p className="sv-sub" role="status">Previewing as {PREVIEW_STUDENT_NAME}</p>
+      <StudentNote note={round.studentNote} />
+      <GroupCard group={group} viewerUid={uid} onOpenChannel={onOpenChannel} />
+    </>
+  );
+}
+
+export default function ReflectionGroups({ instructorUid, onOpenChannel }) {
   const [round, setRound] = useState(undefined);
   const [loadFailed, setLoadFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  const [showStudentPreview, setShowStudentPreview] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -65,9 +122,23 @@ export default function ReflectionGroups({ instructorUid }) {
     setAttempt((previous) => previous + 1);
   }
 
+  function openChannel(groupId) {
+    // Channel navigation can be supplied later using the published group's identity.
+    onOpenChannel?.({ surveyId: round.surveyId, groupId });
+  }
+
   return (
     <Page>
-      <h1 className="sv-title">Reflection Groups</h1>
+      <div className="sv-toolbar">
+        <h1 className="sv-title">Reflection Groups</h1>
+        <button
+          type="button"
+          className="sv-btn"
+          onClick={() => setShowStudentPreview((previous) => !previous)}
+        >
+          {showStudentPreview ? "Back to all groups" : "Preview as student"}
+        </button>
+      </div>
 
       {loadFailed ? (
         <div className="rg-status">
@@ -77,20 +148,29 @@ export default function ReflectionGroups({ instructorUid }) {
       ) : round === undefined ? (
         <p className="sv-hint rg-status" role="status">Loading reflection groups…</p>
       ) : round === null ? (
-        <p className="sv-hint rg-status">Published groups will appear here.</p>
+        <p className="sv-hint rg-status" role="status">
+          {showStudentPreview
+            ? `Publish a round that includes ${PREVIEW_STUDENT_NAME} to preview his group.`
+            : "Published groups will appear here."}
+        </p>
       ) : (
         <>
           <p className="sv-sub">{round.surveyTitle} · Round {round.roundNumber}</p>
-          <section className="sv-card rg-note" aria-labelledby="rg-note-heading">
-            <h2 className="sv-h2" id="rg-note-heading">Note to students</h2>
-            <p>{round.studentNote || "No note was saved for this round."}</p>
-          </section>
-          {round.groups.length ? (
-            <div className="sv-two-col rg-grid">
-              {round.groups.map((group) => <GroupCard key={group.id} group={group} />)}
-            </div>
+          {showStudentPreview ? (
+            <StudentPreview round={round} onOpenChannel={openChannel} />
           ) : (
-            <p className="sv-hint">No group assignments were found for this round.</p>
+            <>
+              <StudentNote note={round.studentNote} />
+              {round.groups.length ? (
+                <div className="sv-two-col rg-grid">
+                  {round.groups.map((group) => (
+                    <GroupCard key={group.id} group={group} onOpenChannel={openChannel} />
+                  ))}
+                </div>
+              ) : (
+                <p className="sv-hint">No group assignments were found for this round.</p>
+              )}
+            </>
           )}
         </>
       )}

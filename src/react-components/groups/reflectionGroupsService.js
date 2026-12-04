@@ -63,6 +63,7 @@ export async function loadReflectionGroups(instructorUid) {
   const studentById = new Map(students.map((student) => [student.uid, student]));
 
   return {
+    surveyId: survey.id,
     roundNumber,
     surveyTitle: survey.title,
     studentNote: studentNote ?? "",
