@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useUserProfile, signOutAndGoHome } from "@authent/auth.js";
 import RoleGate from "@/RoleGate.jsx";
 import FirebaseAuth from "@authent/FirebaseAuth.jsx";
+import ReflectionGroups from "@groups/ReflectionGroups.jsx";
 import InstructorSurveys from "@survey/InstructorSurveys";
 import StudentSurveys from "@survey/StudentSurveys";
 import InstructorHome from "@screens/InstructorHome.jsx";
@@ -14,6 +15,7 @@ const NAV = {
     { id: "home", label: "Home", href: "#home" },
     { id: "surveys", label: "Sent Surveys", href: "#surveys" },
     { id: "create", label: "Create Surveys", href: "#create" },
+    { id: "reflection-groups", label: "Reflection Groups", href: "#reflection-groups" },
   ],
   student: [
     { id: "surveys", label: "surveys", href: "#surveys" },
@@ -65,6 +67,8 @@ function screenFor(role, section, { user, profile }) {
     switch (section) {
       case "home":
         return <InstructorHome user={user} profile={profile} />;
+      case "reflection-groups":
+        return <ReflectionGroups key={user.uid} instructorUid={user.uid} />;
       case "surveys":
       case "create":
       case "survey":

@@ -32,7 +32,7 @@ test("updates the note counts as the instructor types", async () => {
     await user.type(note, "Welcome to the group");
 
     expect(screen.getByText("4 words · 20 / 500 characters")).toBeInTheDocument();
-    expect(note).toHaveAccessibleDescription(/This will be the first message in each group channel/);
+    expect(note).toHaveAccessibleDescription(/This note is saved with the published round\./);
 });
 
 test("passes the trimmed note to onConfirm when Publish is clicked", async () => {

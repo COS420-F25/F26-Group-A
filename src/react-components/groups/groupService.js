@@ -1,4 +1,4 @@
-import { collection, deleteDoc, doc, getDoc, getDocs, serverTimestamp, setDoc, writeBatch } from "firebase/firestore";
+import { collection, deleteDoc, doc, getDoc, getDocs, runTransaction, serverTimestamp, setDoc } from "firebase/firestore";
 import { getStudents } from "@survey/surveyService";
 import { HOUR_REQUEST_MESSAGE } from "@groups/groupRounds";
 
@@ -23,37 +23,65 @@ export async function getLatestRound(surveyId) {
 }
 
 export async function saveRound(surveyId, user, round) {
-  return setDoc(doc(await database(), "surveys", surveyId, "rounds", `round-${round.roundNumber}`), {
-    roundNumber: round.roundNumber,
-    status: round.status,
-    groups: round.groups,
-    unplaced: round.unplaced,
-    removed: round.removed ?? [],
-    lastChange: round.lastChange ?? "",
-    updatedBy: user.uid,
-    updatedAt: serverTimestamp(),
+  const db = await database();
+  const roundRef = doc(db, "surveys", surveyId, "rounds", `round-${round.roundNumber}`);
+
+  return runTransaction(db, async (transaction) => {
+    const current = await transaction.get(roundRef);
+
+    // A draft autosave from another tab must preserve an already published round.
+    if (current.data()?.status === "published") {
+      throw new Error("This round has already been published.");
+    }
+
+    transaction.set(roundRef, {
+      roundNumber: round.roundNumber,
+      status: round.status,
+      groups: round.groups,
+      unplaced: round.unplaced,
+      removed: round.removed ?? [],
+      lastChange: round.lastChange ?? "",
+      updatedBy: user.uid,
+      updatedAt: serverTimestamp(),
+    });
   });
 }
 
 export async function publishRound(surveyId, user, round) {
   const db = await database();
-  const batch = writeBatch(db);
-  for (const group of round.groups) {
-    if (!group.memberIds.length) continue;
-    batch.set(doc(db, "surveys", surveyId, "groups", `r${round.roundNumber}-${group.id}`), {
+  const roundRef = doc(db, "surveys", surveyId, "rounds", `round-${round.roundNumber}`);
+
+  return runTransaction(db, async (transaction) => {
+    const current = await transaction.get(roundRef);
+
+    if (current.data()?.status === "published") {
+      throw new Error("This round has already been published.");
+    }
+
+    const publishedAt = serverTimestamp();
+
+    for (const group of round.groups) {
+      if (!group.memberIds.length) continue;
+
+      const groupRef = doc(db, "surveys", surveyId, "groups", `r${round.roundNumber}-${group.id}`);
+      transaction.set(groupRef, {
+        roundNumber: round.roundNumber,
+        name: group.name,
+        memberIds: group.memberIds,
+        meetingSlots: group.meetingSlots ?? null,
+        publishedBy: user.uid,
+        publishedAt,
+      });
+    }
+
+    // Commit the instructor note and group assignments together.
+    transaction.set(roundRef, {
       roundNumber: round.roundNumber,
-      name: group.name,
-      memberIds: group.memberIds,
-      publishedBy: user.uid,
-      publishedAt: serverTimestamp(),
-    });
-  }
-  batch.set(
-    doc(db, "surveys", surveyId, "rounds", `round-${round.roundNumber}`),
-    { status: "published", publishedAt: serverTimestamp() },
-    { merge: true },
-  );
-  await batch.commit();
+      status: "published",
+      studentNote: round.studentNote ?? "",
+      publishedAt,
+    }, { merge: true });
+  });
 }
 
 export async function askForHours(surveyId, uid) {

@@ -14,7 +14,7 @@ function MeetingOptions({ slots, usesCurrentAvailability }) {
       ) : (
         <ul className="sv-chips">
           {slots.map(({ slot, ifNeeded }) => (
-            <li key={slot} className={ifNeeded ? "sv-pill rg-slot-if-needed" : "sv-pill"}>
+            <li key={slot} className="sv-pill" data-if-needed={ifNeeded ? "true" : undefined}>
               {slotLabel(slot)}{ifNeeded && " (if needed)"}
             </li>
           ))}
