@@ -724,6 +724,13 @@ textarea.sv-input {
   border-radius: 999px;
 }
 
+/* Use the same if-needed treatment in both group views. */
+.sv-pill[data-if-needed="true"] {
+  background: transparent;
+  outline: 1px dashed currentColor;
+  outline-offset: -1px;
+}
+
 /* =====================================================================
    8. AVAILABILITY GRID
    ===================================================================== */
@@ -1509,50 +1516,16 @@ textarea.sv-input {
   accent-color: var(--accent);
 }
 
-.publish-effect {
-  margin: 0 1.5rem 1rem;
+.publish-student-preview {
+  margin-inline: 1.5rem;
 }
 
-.publish-effect > .sv-h2 {
-  margin: 0 0 0.25rem;
-  color: var(--subtext);
-  font-size: 0.875rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+.publish-student-preview-card {
+  background: var(--surface-hover);
 }
 
-.publish-effect-list {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: repeat(2, auto);
-  grid-auto-flow: column;
-  gap: 0.5rem;
-}
-
-.publish-effect-item {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.5rem;
-  padding: 0.5rem 0.65rem;
-  border-radius: 0.5rem;
-  background-color: var(--surface-hover);
-}
-
-.publish-effect-item > svg {
-  flex: none;
-  width: 1rem;
-  height: 1rem;
-  margin-top: 0.15rem;
-  color: var(--accent);
-}
-
-@media (max-width: 600px) {
-  .publish-effect-list {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: none;
-    grid-auto-flow: row;
-  }
+.publish-student-preview-meeting {
+  margin-top: 0.5rem;
 }
 
 .publish-student-note {
@@ -1574,4 +1547,53 @@ textarea.sv-input {
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: 0.5rem;
+}
+
+/* =====================================================================
+   16. REFLECTION GROUPS
+   ===================================================================== */
+
+.rg-note,
+.rg-status {
+  margin-top: 1rem;
+}
+
+.rg-note {
+  overflow-wrap: anywhere;
+}
+
+.rg-note p {
+  white-space: pre-wrap;
+}
+
+.rg-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+}
+
+.rg-grid .sv-card {
+  margin-bottom: 0;
+  background: var(--background);
+  overflow-wrap: anywhere;
+}
+
+.rg-grid .sv-card-head {
+  flex-wrap: wrap;
+}
+
+.rg-meeting {
+  margin-top: 0.75rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--border);
+}
+
+.rg-meeting .sv-chips,
+.rg-meeting .sv-hint {
+  margin: 0.25rem 0 0;
+}
+
+@media (max-width: 700px) {
+  .rg-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

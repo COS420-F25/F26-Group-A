@@ -406,6 +406,27 @@ export default function ReviewGroups({ user, surveyId, service, strategy = "bySc
   const published = round.status === "published";
   const groupsToPublish = round.groups.filter((g) => g.memberIds.length > 0);
   const publishChecks = showPublishDialog ? getPublishWarnings(groupsToPublish, byId) : null;
+
+  // Use the same reviewed availability for the preview and the published records.
+  const groupsWithMeetingSlots = showPublishDialog
+    ? round.groups.map((group) => {
+        const members = group.memberIds.map((uid) => byId[uid]);
+
+        return {
+          ...group,
+          meetingSlots: members.every(Boolean) ? sharedTimes(members) : null,
+        };
+      })
+    : [];
+  const previewGroup = groupsWithMeetingSlots.find((group) => group.memberIds.length > 0);
+  const studentPreview = previewGroup
+    ? {
+        group: previewGroup,
+        studentsById: byId,
+        viewerUid: previewGroup.memberIds.find((uid) => byId[uid]),
+      }
+    : null;
+
   const unplacedStudents = publishChecks
     ? round.unplaced.flatMap(({ uid }) => {
         const student = byId[uid];
@@ -447,16 +468,22 @@ export default function ReviewGroups({ user, surveyId, service, strategy = "bySc
     }
   }
 
-  async function handlePublish() {
+  async function handlePublish(studentNote) {
     setError("");
     setPublishing(true);
+
     try {
-      await publishRound(surveyId, user, round);
+      await publishRound(surveyId, user, {
+        ...round,
+        studentNote,
+        groups: groupsWithMeetingSlots,
+      });
       dispatch({ type: "published" });
       setShowPublishDialog(false);
+
       const left = round.unplaced.length;
       setNotice(
-        "Groups published. Each student can now see their own group." +
+        "Groups published." +
           (left > 0 ? ` ${left} ${left === 1 ? "student still needs" : "students still need"} a group.` : ""),
       );
     } catch (err) {
@@ -542,9 +569,8 @@ export default function ReviewGroups({ user, surveyId, service, strategy = "bySc
             studentCount: summary.placed,
             groupCount: groupsToPublish.length,
             instructorName: user.displayName ?? "",
-            courseName: "",
             warnings: publishChecks.warnings,
-            preview: null,
+            preview: studentPreview,
           }}
           unplacedStudents={unplacedStudents}
           blockers={publishChecks.blockers}

@@ -53,6 +53,12 @@ const draft = {
   lastChange: '',
 };
 
+const publishableDraft = {
+  ...draft,
+  unplaced: [],
+  removed: draft.unplaced.map(({ uid }) => uid),
+};
+
 let service;
 beforeAll(() => {
   // jsdom does not implement the native modal methods.
@@ -211,9 +217,11 @@ test('an open survey shows no reopen reminder after asking', async () => {
 test('a round without warnings publishes after confirmation', async () => {
   const u = userEvent.setup();
   service.getLatestRound.mockResolvedValue({
-    ...draft,
-    unplaced: [],
-    removed: draft.unplaced.map(({ uid }) => uid),
+    ...publishableDraft,
+    groups: [
+      { id: 'empty', name: 'Empty group', memberIds: [], reviewed: false },
+      ...publishableDraft.groups,
+    ],
   });
   await renderPage();
 
@@ -221,13 +229,86 @@ test('a round without warnings publishes after confirmation', async () => {
   const dialog = within(screen.getByRole('dialog', { name: 'Publish groups' }));
   expect(service.publishRound).not.toHaveBeenCalled();
   expect(dialog.queryByRole('checkbox')).not.toBeInTheDocument();
+  const preview = within(dialog.getByRole('region', { name: 'Student view preview' }));
+  expect(preview.getByRole('heading', { name: 'Your reflection group: Group 1' })).toBeInTheDocument();
+  expect(preview.getByText('Jane (you)')).toBeInTheDocument();
+  expect(preview.queryByText('John')).not.toBeInTheDocument();
+  await u.type(dialog.getByRole('textbox'), '  Welcome to the group  ');
   await u.click(dialog.getByRole('button', { name: 'Publish 3 groups' }));
-  await waitFor(() =>
-    expect(service.publishRound).toHaveBeenCalledWith('s1', user, expect.objectContaining({ roundNumber: 1 }))
-  );
   expect(await screen.findByText(/Groups published/)).toBeInTheDocument();
+  expect(service.publishRound).toHaveBeenCalledWith('s1', user, expect.objectContaining({
+    roundNumber: 1,
+    studentNote: 'Welcome to the group',
+    groups: expect.arrayContaining([
+      expect.objectContaining({
+        id: 'g1',
+        meetingSlots: [
+          { slot: 'Mon-18', ifNeeded: false },
+          { slot: 'Tue-17', ifNeeded: false },
+          { slot: 'Thu-17', ifNeeded: false },
+        ],
+      }),
+    ]),
+  }));
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Move John' })).not.toBeInTheDocument();
+});
+
+test('prevents a second confirmation while the publication write is pending', async () => {
+  const u = userEvent.setup();
+  let finishPublishing;
+  service.getLatestRound.mockResolvedValue(publishableDraft);
+  service.publishRound.mockReturnValue(new Promise((resolve) => { finishPublishing = resolve; }));
+  await renderPage();
+
+  await u.click(screen.getByRole('button', { name: 'Continue to publish' }));
+  const dialog = within(screen.getByRole('dialog'));
+  await u.click(dialog.getByRole('button', { name: 'Publish 3 groups' }));
+  const pending = dialog.getByRole('button', { name: /Publishing/ });
+  expect(pending).toBeDisabled();
+  await u.click(pending);
+  expect(service.publishRound).toHaveBeenCalledTimes(1);
+  expect(screen.queryByText('Groups published.')).not.toBeInTheDocument();
+
+  finishPublishing();
+  expect(await screen.findByText('Groups published.')).toBeInTheDocument();
+});
+
+test('retains the note after a failed publish and saves it on retry', async () => {
+  const u = userEvent.setup();
+  service.getLatestRound.mockResolvedValue(publishableDraft);
+  service.publishRound.mockRejectedValueOnce(new Error('connection lost'));
+  await renderPage();
+
+  await u.click(screen.getByRole('button', { name: 'Continue to publish' }));
+  const dialog = within(screen.getByRole('dialog'));
+  await u.type(dialog.getByRole('textbox'), 'Welcome to the group');
+  await u.click(dialog.getByRole('button', { name: 'Publish 3 groups' }));
+  expect(await dialog.findByRole('alert')).toHaveTextContent('Could not publish: connection lost');
+  expect(dialog.getByRole('textbox')).toHaveValue('Welcome to the group');
+  expect(screen.queryByText('Groups published.')).not.toBeInTheDocument();
+
+  await u.click(dialog.getByRole('button', { name: 'Publish 3 groups' }));
+  expect(await screen.findByText('Groups published.')).toBeInTheDocument();
+  expect(service.publishRound).toHaveBeenCalledTimes(2);
+  expect(service.publishRound).toHaveBeenLastCalledWith('s1', user, expect.objectContaining({
+    studentNote: 'Welcome to the group',
+  }));
+});
+
+test('does not open the publish dialog when every group is empty', async () => {
+  const u = userEvent.setup();
+  service.getLatestRound.mockResolvedValue({
+    ...draft,
+    groups: [{ ...draft.groups[0], memberIds: [] }],
+  });
+  await renderPage();
+
+  const publish = screen.getByRole('button', { name: 'Continue to publish' });
+  expect(publish).toBeDisabled();
+  await u.click(publish);
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  expect(service.publishRound).not.toHaveBeenCalled();
 });
 
 test('each student who needs a group appears in the publish checklist with their review reason', async () => {
