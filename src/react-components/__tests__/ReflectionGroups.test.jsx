@@ -1,9 +1,12 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import ReflectionGroups from "@groups/ReflectionGroups.jsx";
-import { loadReflectionGroups } from "@groups/reflectionGroupsService";
+import ReflectionGroups, { StudentReflectionGroups } from "@groups/ReflectionGroups.jsx";
+import { loadReflectionGroups, loadStudentReflectionGroup } from "@groups/reflectionGroupsService";
 
-jest.mock("@groups/reflectionGroupsService", () => ({ loadReflectionGroups: jest.fn() }));
+jest.mock("@groups/reflectionGroupsService", () => ({
+  loadReflectionGroups: jest.fn(),
+  loadStudentReflectionGroup: jest.fn(),
+}));
 
 const firstGroup = {
   id: "r1-g1",
@@ -36,6 +39,7 @@ const startPreview = async (user) => {
 
 beforeEach(() => {
   loadReflectionGroups.mockReset().mockResolvedValue(publishedRound);
+  loadStudentReflectionGroup.mockReset();
 });
 
 describe("published round display", () => {
@@ -156,5 +160,50 @@ describe("channel starter control", () => {
     await user.click(screen.getByRole("button", { name: "Open Channel for Group 2" }));
     expect(onOpenChannel).toHaveBeenCalledTimes(1);
     expect(onOpenChannel).toHaveBeenCalledWith({ surveyId: "survey-17", groupId: "r1-g2" });
+  });
+});
+
+describe("signed-in student view", () => {
+  const assignment = {
+    surveyId: publishedRound.surveyId,
+    surveyTitle: publishedRound.surveyTitle,
+    roundNumber: publishedRound.roundNumber,
+    studentNote: publishedRound.studentNote,
+    group: jacksGroup,
+  };
+
+  test("shows the student's own group and note without instructor preview controls", async () => {
+    loadStudentReflectionGroup.mockResolvedValue(assignment);
+    render(<StudentReflectionGroups studentUid="maya" />);
+
+    expect(await screen.findByRole("heading", { name: "Your reflection group: Group 2" })).toBeVisible();
+    expect(screen.getByText("Maya Chen (you)")).toBeVisible();
+    expect(screen.getByText("Jack Doe")).toBeVisible();
+    expect(screen.getByText(assignment.studentNote)).toBeVisible();
+    expect(screen.getByText("Thu 5 PM (if needed)")).toBeVisible();
+    expect(screen.getAllByRole("article")).toHaveLength(1);
+    expect(screen.queryByRole("button", { name: "Preview as student" })).not.toBeInTheDocument();
+    expect(loadStudentReflectionGroup).toHaveBeenCalledWith("maya");
+    expect(loadReflectionGroups).not.toHaveBeenCalled();
+  });
+
+  test("shows the student's empty state when they have no published group", async () => {
+    loadStudentReflectionGroup.mockResolvedValue(null);
+    render(<StudentReflectionGroups studentUid="maya" />);
+
+    expect(await screen.findByText("Your group will appear here once it is published.")).toBeVisible();
+    expect(screen.queryByRole("article")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Preview as student" })).not.toBeInTheDocument();
+  });
+
+  test("can retry the student lookup after a load failure", async () => {
+    const user = userEvent.setup();
+    loadStudentReflectionGroup.mockRejectedValueOnce(new Error("connection lost")).mockResolvedValue(assignment);
+    render(<StudentReflectionGroups studentUid="maya" />);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Could not load reflection groups.");
+    await user.click(screen.getByRole("button", { name: "Try again" }));
+    expect(await screen.findByText("Maya Chen (you)")).toBeVisible();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 });

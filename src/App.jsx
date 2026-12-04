@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useUserProfile, signOutAndGoHome } from "@authent/auth.js";
 import RoleGate from "@/RoleGate.jsx";
 import FirebaseAuth from "@authent/FirebaseAuth.jsx";
-import ReflectionGroups from "@groups/ReflectionGroups.jsx";
+import ReflectionGroups, { StudentReflectionGroups } from "@groups/ReflectionGroups.jsx";
 import InstructorSurveys from "@survey/InstructorSurveys";
 import StudentSurveys from "@survey/StudentSurveys";
 import InstructorHome from "@screens/InstructorHome.jsx";
@@ -19,7 +19,7 @@ const NAV = {
   ],
   student: [
     { id: "surveys", label: "surveys", href: "#surveys" },
-    { id: "my-group", label: "my-group", href: "#my-group" },
+    { id: "reflection-groups", label: "Reflection Groups", href: "#reflection-groups" },
   ],
 };
 
@@ -82,8 +82,8 @@ function screenFor(role, section, { user, profile }) {
     switch (section) {
       case "surveys":
         return <StudentSurveys user={user} profile={profile} />;
-      case "my-group":
-        return <p className="sv-hint">Your group will appear here once it is published.</p>;
+      case "reflection-groups":
+        return <StudentReflectionGroups key={user.uid} studentUid={user.uid} />;
       default:
         return null;
     }
@@ -95,8 +95,11 @@ function screenFor(role, section, { user, profile }) {
 export default function App() {
   const { user, profile, loading, error } = useUserProfile();
   const [route, navigate] = useHashRoute("");
-  const [section] = route.split("/");
+  const [requestedSection] = route.split("/");
   const role = profile?.role;
+  const section = role === "student" && requestedSection === "my-group"
+    ? "reflection-groups"
+    : requestedSection;
 
   const activeSection = section || (role ? START[role] : "");
   const screen = role ? screenFor(role, activeSection, { user, profile }) : null;

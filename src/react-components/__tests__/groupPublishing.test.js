@@ -54,6 +54,7 @@ describe("published group writes", () => {
       name: "Group 1",
       memberIds: ["jack", "maya"],
       meetingSlots: [{ slot: "Thu-17", ifNeeded: true }],
+      studentNote: "Welcome to the group",
       publishedBy: "prof",
       publishedAt: timestamp,
     });
@@ -92,7 +93,10 @@ describe("published group writes", () => {
       groups: [{ ...group, meetingSlots }],
     });
 
-    expect(transaction.set).toHaveBeenCalledWith(groupPath, expect.objectContaining({ meetingSlots: savedSlots }));
+    expect(transaction.set).toHaveBeenCalledWith(
+      groupPath,
+      expect.objectContaining({ meetingSlots: savedSlots, studentNote: "" }),
+    );
     expect(transaction.set).toHaveBeenCalledWith(
       roundPath,
       expect.objectContaining({ studentNote: "" }),

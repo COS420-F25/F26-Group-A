@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { slotLabel } from "@groups/groupRounds";
-import { loadReflectionGroups } from "@groups/reflectionGroupsService";
+import { loadReflectionGroups, loadStudentReflectionGroup } from "@groups/reflectionGroupsService";
 import { Page } from "@utils/ui.jsx";
 
 const PREVIEW_STUDENT_NAME = "Jack Doe";
@@ -100,27 +100,42 @@ function StudentPreview({ round, onOpenChannel }) {
   );
 }
 
-export default function ReflectionGroups({ instructorUid, onOpenChannel }) {
-  const [round, setRound] = useState(undefined);
+function usePublishedGroups(loadGroups, uid) {
+  const [data, setData] = useState(undefined);
   const [loadFailed, setLoadFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
-  const [showStudentPreview, setShowStudentPreview] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
 
-    loadReflectionGroups(instructorUid).then(
-      (result) => { if (!cancelled) setRound(result); },
+    loadGroups(uid).then(
+      (result) => { if (!cancelled) setData(result); },
       () => { if (!cancelled) setLoadFailed(true); },
     );
 
     return () => { cancelled = true; };
-  }, [instructorUid, attempt]);
+  }, [loadGroups, uid, attempt]);
 
   function retry() {
     setLoadFailed(false);
     setAttempt((previous) => previous + 1);
   }
+
+  return { data, loadFailed, retry };
+}
+
+function GroupsLoadError({ retry }) {
+  return (
+    <div className="rg-status">
+      <p className="sv-error" role="alert">Could not load reflection groups.</p>
+      <button className="sv-btn sv-btn-sm" type="button" onClick={retry}>Try again</button>
+    </div>
+  );
+}
+
+export default function ReflectionGroups({ instructorUid, onOpenChannel }) {
+  const { data: round, loadFailed, retry } = usePublishedGroups(loadReflectionGroups, instructorUid);
+  const [showStudentPreview, setShowStudentPreview] = useState(false);
 
   function openChannel(groupId) {
     // Channel navigation can be supplied later using the published group's identity.
@@ -141,10 +156,7 @@ export default function ReflectionGroups({ instructorUid, onOpenChannel }) {
       </div>
 
       {loadFailed ? (
-        <div className="rg-status">
-          <p className="sv-error" role="alert">Could not load reflection groups.</p>
-          <button className="sv-btn sv-btn-sm" type="button" onClick={retry}>Try again</button>
-        </div>
+        <GroupsLoadError retry={retry} />
       ) : round === undefined ? (
         <p className="sv-hint rg-status" role="status">Loading reflection groups…</p>
       ) : round === null ? (
@@ -172,6 +184,36 @@ export default function ReflectionGroups({ instructorUid, onOpenChannel }) {
               )}
             </>
           )}
+        </>
+      )}
+    </Page>
+  );
+}
+
+export function StudentReflectionGroups({ studentUid, onOpenChannel }) {
+  const { data: assignment, loadFailed, retry } = usePublishedGroups(loadStudentReflectionGroup, studentUid);
+
+  return (
+    <Page>
+      <div className="sv-toolbar">
+        <h1 className="sv-title">Reflection Groups</h1>
+      </div>
+
+      {loadFailed ? (
+        <GroupsLoadError retry={retry} />
+      ) : assignment === undefined ? (
+        <p className="sv-hint rg-status" role="status">Loading your reflection group…</p>
+      ) : assignment === null ? (
+        <p className="sv-hint rg-status" role="status">Your group will appear here once it is published.</p>
+      ) : (
+        <>
+          <p className="sv-sub">{assignment.surveyTitle} · Round {assignment.roundNumber}</p>
+          {assignment.studentNote && <StudentNote note={assignment.studentNote} />}
+          <GroupCard
+            group={assignment.group}
+            viewerUid={studentUid}
+            onOpenChannel={(groupId) => onOpenChannel?.({ surveyId: assignment.surveyId, groupId })}
+          />
         </>
       )}
     </Page>

@@ -59,6 +59,7 @@ export async function publishRound(surveyId, user, round) {
     }
 
     const publishedAt = serverTimestamp();
+    const studentNote = round.studentNote ?? "";
 
     for (const group of round.groups) {
       if (!group.memberIds.length) continue;
@@ -69,6 +70,8 @@ export async function publishRound(surveyId, user, round) {
         name: group.name,
         memberIds: group.memberIds,
         meetingSlots: group.meetingSlots ?? null,
+        // Students can read their published group, while round documents stay instructor-only.
+        studentNote,
         publishedBy: user.uid,
         publishedAt,
       });
@@ -78,7 +81,7 @@ export async function publishRound(surveyId, user, round) {
     transaction.set(roundRef, {
       roundNumber: round.roundNumber,
       status: "published",
-      studentNote: round.studentNote ?? "",
+      studentNote,
       publishedAt,
     }, { merge: true });
   });

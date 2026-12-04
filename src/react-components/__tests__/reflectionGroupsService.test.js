@@ -1,6 +1,6 @@
-import { getDoc, getDocs } from "firebase/firestore";
+import { getDoc, getDocs, where } from "firebase/firestore";
 import { getResponses } from "@groups/groupService";
-import { loadReflectionGroups } from "@groups/reflectionGroupsService";
+import { loadReflectionGroups, loadStudentReflectionGroup } from "@groups/reflectionGroupsService";
 
 jest.mock("firebase/firestore", () => ({
   collection: jest.fn((parent, ...parts) => {
@@ -42,11 +42,18 @@ const storedGroup = {
 };
 
 function useRecords(records, userProfiles = profiles) {
-  getDocs.mockImplementation(async ({ path, filter }) => ({
-    docs: Object.entries(records[path] ?? {})
-      .filter(([, value]) => value[filter.field] === filter.value)
-      .map(([id, value]) => ({ id, ref: `${path}/${id}`, data: () => value })),
-  }));
+  getDocs.mockImplementation(async (request) => {
+    const { path, filter } = typeof request === "string" ? { path: request } : request;
+    return {
+      docs: Object.entries(records[path] ?? {})
+        .filter(([, value]) => {
+          if (!filter) return true;
+          const field = value[filter.field];
+          return filter.operator === "array-contains" ? field.includes(filter.value) : field === filter.value;
+        })
+        .map(([id, value]) => ({ id, ref: `${path}/${id}`, data: () => value })),
+    };
+  });
   getDoc.mockImplementation(async (path) => ({
     id: path.split("/").at(-1),
     exists: () => Object.hasOwn(userProfiles, path),
@@ -165,5 +172,71 @@ describe("older published rounds", () => {
     expect(round.groups[0]).toMatchObject({ meetingSlots: slots, usesCurrentAvailability });
     expect(getResponses).toHaveBeenCalledTimes(1);
     expect(getResponses).toHaveBeenCalledWith(surveyId);
+  });
+});
+
+describe("student assignment lookup", () => {
+  test("queries for the signed-in student's memberships and loads only the newest assigned roster", async () => {
+    useRecords({
+      surveys: {
+        "survey-1": { ...survey, title: "Earlier survey" },
+        [surveyId]: survey,
+      },
+      "surveys/survey-1/groups": {
+        "r1-g2": { ...storedGroup, memberIds: ["jack", "earlier-peer"], publishedAt: timestamp(10) },
+      },
+      "surveys/survey-2/groups": {
+        "r1-g2": { ...storedGroup, studentNote: "Welcome, Group 2", publishedAt: timestamp(20) },
+        "r2-g3": { ...storedGroup, memberIds: ["other-student"], publishedAt: timestamp(30) },
+      },
+    });
+
+    const assignment = await loadStudentReflectionGroup("jack");
+
+    expect(where).toHaveBeenCalledWith("memberIds", "array-contains", "jack");
+    expect(getDocs.mock.calls.slice(1).map(([request]) => request.path)).toEqual([
+      "surveys/survey-1/groups",
+      "surveys/survey-2/groups",
+    ]);
+    expect(assignment).toEqual({
+      surveyId,
+      surveyTitle: "COS 420",
+      roundNumber: 1,
+      studentNote: "Welcome, Group 2",
+      group: {
+        id: "r1-g2",
+        name: "Group 2",
+        members: [{ uid: "jack", name: "Jack Doe" }, { uid: "maya", name: "Maya Chen" }],
+        meetingSlots: storedGroup.meetingSlots,
+      },
+    });
+    expect(getDoc.mock.calls.map(([path]) => path)).toEqual(["users/jack", "users/maya"]);
+  });
+
+  test("returns no assignment when the student belongs to none of the published groups", async () => {
+    useRecords({
+      surveys: { [surveyId]: survey },
+      "surveys/survey-2/groups": { "r1-g2": storedGroup },
+    });
+
+    await expect(loadStudentReflectionGroup("unassigned")).resolves.toBeNull();
+    expect(getDoc).not.toHaveBeenCalled();
+    expect(getResponses).not.toHaveBeenCalled();
+  });
+
+  test("shows older assignments without reading private rounds or survey responses", async () => {
+    useRecords({
+      surveys: { [surveyId]: survey },
+      "surveys/survey-2/groups": { "r1-g2": { ...storedGroup, meetingSlots: undefined } },
+    });
+    getDoc.mockRejectedValueOnce(Object.assign(new Error("Profile is unavailable"), { code: "permission-denied" }));
+
+    const assignment = await loadStudentReflectionGroup("maya");
+
+    expect(assignment.studentNote).toBe("");
+    expect(assignment.group.members).toContainEqual({ uid: "jack", name: "Student" });
+    expect(assignment.group.meetingSlots).toBeNull();
+    expect(getDocs.mock.calls.slice(1).map(([request]) => request.path)).toEqual(["surveys/survey-2/groups"]);
+    expect(getResponses).not.toHaveBeenCalled();
   });
 });
