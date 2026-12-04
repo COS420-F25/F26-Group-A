@@ -1,0 +1,12 @@
+---
+import Layout from "../layouts/MainLayout.astro";
+import DisplayStudentGroup from "../react-components/groups/PublishedGroupView"
+
+---
+
+<Layout pageTitle="StudyBuddies | Groups">
+    <div class="sv-title">
+        <h1>Groups</h1>
+        <DisplayStudentGroup client:load />
+    </div>
+</Layout>
