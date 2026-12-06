@@ -15,6 +15,7 @@ import {
   byMatchingQuestions,
   strategyFor,
   rareAnswerFlags,
+  windowLabel,
 } from "@groups/groupMatchingRound";
 
 // A fake class member, in the same shape the module's functions take
@@ -392,5 +393,83 @@ describe("offeredWindowsFor", () => {
 
   test("a survey with no hours at all gives null, meaning nothing is known", () => {
     expect(offeredWindowsFor({})).toBeNull();
+  });
+});
+
+describe("branch gaps", () => {
+  const gender = { id: "similarity-gender", type: "gender", matchOn: "same" };
+  const withAnswers = (uid, answers) => student(uid, [], [], { answers });
+
+  test("byMatchingQuestions: a student who skipped a rule question scores 0 and doesn't break counting", () => {
+    const people = [
+      withAnswers("a", { "similarity-gender": "Woman" }),
+      withAnswers("b", { "similarity-gender": "Woman" }),
+      withAnswers("c", { "similarity-gender": "Woman" }),
+      withAnswers("skip", {}),
+      withAnswers("blank", { "similarity-gender": "" }),
+      withAnswers("nul", { "similarity-gender": null }),
+      student("noAnswers"),
+    ];
+    const score = byMatchingQuestions([gender], people);
+    expect(score(people[0], [people[1], people[2]], [])).toBe(2);
+    for (const skipper of people.slice(3)) {
+      expect(score(skipper, [people[0], people[1]], [])).toBe(0);
+      expect(score(people[0], [skipper], [])).toBe(0);
+    }
+  });
+
+  test("byMatchingQuestions: an answer value with no count is not treated as usable", () => {
+    const counted = ["a", "b", "c"].map((uid) => withAnswers(uid, { "similarity-gender": "Woman" }));
+    const score = byMatchingQuestions([gender], counted);
+    // Neither of these students was in the list the counts were built from.
+    const outsiders = ["x", "y", "z"].map((uid) => withAnswers(uid, { "similarity-gender": "Agender" }));
+    expect(score(outsiders[0], outsiders.slice(1), ["Mon-17"])).toBe(1);
+  });
+
+  test("byMatchingQuestions: no questions at all scores only the shared times", () => {
+    const score = byMatchingQuestions(undefined, []);
+    expect(score(student("a"), [student("b")], ["Mon-17", "Tue-17"])).toBe(2);
+  });
+
+  test("strategyFor: a survey with no questions list uses the old default", () => {
+    expect(strategyFor({}, [])).toBeNull();
+  });
+
+  test("summarizeWindows: a slot with an unknown day is left out of the day summary", () => {
+    expect(summarizeWindows(["Xyz-17", "Mon-17"])).toBe("2 one-hour windows selected · Mon, 5–6 PM");
+  });
+
+  test("summarizeWindows: only unknown days reports zero days", () => {
+    expect(summarizeWindows(["Xyz-17"])).toBe("1 one-hour window selected · 0 days");
+  });
+
+  test("suggestWindowsFor: with nothing offered, every classmate's time is a candidate", () => {
+    const students = [student("me", ["Mon-17"]), ...["a", "b", "c"].map((uid) => student(uid, ["Sat-10"]))];
+    expect(suggestWindowsFor("me", students, null)).toEqual(["Sat-10"]);
+  });
+
+  test("suggestWindowsFor: offered can be a plain array", () => {
+    const students = [student("me"), ...["a", "b", "c"].map((uid) => student(uid, ["Sat-10", "Sun-10"]))];
+    expect(suggestWindowsFor("me", students, ["Sun-10"])).toEqual(["Sun-10"]);
+  });
+
+  test("suggestWindowsFor: an unknown uid has no times of its own, and classmates who didn't respond don't count", () => {
+    const students = [
+      ...["a", "b", "c"].map((uid) => student(uid, ["Mon-17"])),
+      { uid: "d", responded: false, availability: ["Tue-17"] },
+      ...["e", "f"].map((uid) => student(uid, ["Tue-17"])),
+      { uid: "g" }, // no availability or ifNeeded fields at all
+    ];
+    expect(suggestWindowsFor("ghost", students, null)).toEqual(["Mon-17"]);
+  });
+});
+
+describe("windowLabel", () => {
+  test("one offered hour is written as a range", () => {
+    expect(windowLabel("Wed-18")).toBe("Wed 6–7 PM");
+  });
+
+  test("an hour that crosses noon keeps both AM and PM", () => {
+    expect(windowLabel("Mon-11")).toBe("Mon 11 AM–12 PM");
   });
 });
