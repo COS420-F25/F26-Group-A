@@ -446,5 +446,21 @@ describe('SurveyFlow Component', () => {
       await user.click(screen.getByRole('button', { name: 'Review answers' }));
       expect(await screen.findByRole('heading', { name: 'Review your answers' })).toBeInTheDocument();
     });
+
+    it('an availability question with no label falls back to "Availability" in the heading and review', async () => {
+      const survey = {
+        id: 's-nolabel',
+        title: 'No label',
+        startHour: 9,
+        endHour: 10,
+        questions: [{ id: 'qa', type: 'availability' }],
+      };
+      const user = userEvent.setup();
+      render(<SurveyFlow survey={survey} user={mockUser} profile={mockProfile} onExit={jest.fn()} />);
+      expect(await screen.findByRole('heading', { name: 'Availability', level: 2 })).toBeInTheDocument();
+      await user.click(screen.getByRole('button', { name: 'Review answers' }));
+      expect(await screen.findByRole('heading', { name: 'Availability', level: 3 })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Edit Availability' })).toBeInTheDocument();
+    });
   });
 });

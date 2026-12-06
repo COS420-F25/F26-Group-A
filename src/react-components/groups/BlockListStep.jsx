@@ -16,9 +16,11 @@ export default function BlockListStep({
   useEffect(() => {
     if (providedStudents) {
       setRoster(providedStudents);
+      setLoadError("");
       return;
     }
     let cancelled = false;
+    setLoadError("");
     getStudents()
       .then((list) => {
         if (!cancelled) setRoster(list);

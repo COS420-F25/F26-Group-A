@@ -36,20 +36,20 @@ function QuestionsStep({ questions, onRemove, newQType, setNewQType, newQLabel, 
       <div style={{ padding: "1rem", background: "var(--sv-bg)", border: "1px dashed var(--sv-border)", borderRadius: "0.75rem" }}>
         <h3 className="sv-h2" style={{ fontSize: "0.9rem", marginBottom: "0.5rem" }}>Add custom question</h3>
         <div className="sv-field">
-          <label className="sv-label">Question Type</label>
-          <select className="sv-input" value={newQType} onChange={(e) => setNewQType(e.target.value)}>
+          <label className="sv-label" htmlFor="sv-new-q-type">Question Type</label>
+          <select id="sv-new-q-type" className="sv-input" value={newQType} onChange={(e) => setNewQType(e.target.value)}>
             <option value="text">Short Text</option>
             <option value="choice">Multiple Choice</option>
           </select>
         </div>
         <div className="sv-field">
-          <label className="sv-label">Question Label / Prompt</label>
-          <input className="sv-input" value={newQLabel} placeholder="e.g. What is your preferred study format?" onChange={(e) => setNewQLabel(e.target.value)} />
+          <label className="sv-label" htmlFor="sv-new-q-label">Question Label / Prompt</label>
+          <input id="sv-new-q-label" className="sv-input" value={newQLabel} placeholder="e.g. What is your preferred study format?" onChange={(e) => setNewQLabel(e.target.value)} />
         </div>
         {newQType === "choice" && (
           <div className="sv-field">
-            <label className="sv-label">Options (comma separated)</label>
-            <input className="sv-input" value={newQOptions} onChange={(e) => setNewQOptions(e.target.value)} />
+            <label className="sv-label" htmlFor="sv-new-q-options">Options (comma separated)</label>
+            <input id="sv-new-q-options" className="sv-input" value={newQOptions} onChange={(e) => setNewQOptions(e.target.value)} />
           </div>
         )}
         <button type="button" className="sv-btn" onClick={onAdd}>Add Question</button>
@@ -242,7 +242,7 @@ export default function SurveyBuilder({ user, onCreated, onCancel }) {
           questions={questions}
           selectedTab={selectedTab}
           targetStudentUids={targetStudentUids}
-          onEditStep={setStepIndex}
+          onEditStep={(i) => { setError(""); setStepIndex(i); }}
         />
       )}
       {error && <p className="sv-error" role="alert">{error}</p>}

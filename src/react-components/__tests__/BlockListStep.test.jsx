@@ -69,6 +69,18 @@ describe('BlockListStep', () => {
       expect(screen.queryByText('Loading classmates...')).not.toBeInTheDocument();
     });
 
+    it('clears a load error once a students prop is supplied', async () => {
+      getStudents.mockRejectedValue(new Error('network down'));
+      const { rerender } = renderStep({ students: undefined });
+      expect(await screen.findByRole('alert')).toBeInTheDocument();
+
+      rerender(
+        <BlockListStep question={{ label: 'Q' }} value={[]} onChange={jest.fn()} currentUserId="me" students={STUDENTS} />,
+      );
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+      expect(screen.getByRole('checkbox', { name: /Alice Anderson/ })).toBeInTheDocument();
+    });
+
     it('does not call getStudents when a students prop is given', () => {
       renderStep();
 
