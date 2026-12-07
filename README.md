@@ -52,6 +52,18 @@ All Astro Commands - All commands are run from the root of the project in a term
 | `npm run astro -- --help` | Get help using the Astro CLI                     |
 | `npm run host`            | Starts the dev server on local ips               |
 
+### Build & Deploy
+Run this to login into firebase
+`npm.cmd exec -- firebase login`
+
+To start the web app run the command below, this will build and deploy the app. This command will also redeploy the app if you disable hosting (See following command)
+`npm.cmd run build && npm.cmd exec -- firebase deploy --only hosting --project studybuddys-cos420f26`
+
+To stop hosting run the following command
+`npm.cmd exec -- firebase hosting:disable --project studybuddys-cos420f26`
+
+Link to view the app: https://studybuddys-cos420f26.web.app/#home
+
 
 ### User Screenshots 
 Ryan B. <img width="1904" height="1036" alt="image" src="https://github.com/user-attachments/assets/5cea679a-9b7f-4ae9-b775-97e81eb8c440" />
