@@ -1,0 +1,26 @@
+Title	URL	Status	Priority	Story Type	Estimate (Story Points)	Points Completed	Assignees	Contributors and % contribution	Quality Reviewer	Start date	End date (ready for QC by)	Deliverable / Sprint	Milestone
+D4.13: Address D3 SRS comments	https://github.com/COS420-F25/F26-Group-A/issues/120	Done	High		4		alexh5427			Nov 10, 2026	Nov 19, 2026	D4	
+D4. #20: DCD — Dev 1's feature section (types, attributes, methods, React views)	https://github.com/COS420-F25/F26-Group-A/issues/126	Done	Medium		3		zen2504		Alex H.	Nov 9, 2026	Nov 19, 2026	D4	
+D4. #21: DCD — Dev 2's feature section (types, attributes, methods, React views)	https://github.com/COS420-F25/F26-Group-A/issues/128	Done	Medium		3		Elorm-K		Alex H.	Nov 9, 2026	Nov 19, 2026	D4	
+D4.14: Address D3 use case comments	https://github.com/COS420-F25/F26-Group-A/issues/121	Done	Medium		2		alexh5427			Nov 10, 2026	Nov 19, 2026	D4	
+D4. #16: Address D3 domain model comments	https://github.com/COS420-F25/F26-Group-A/issues/124	Done	Medium		2		zen2504		Kelvin N.	Nov 9, 2026	Nov 19, 2026	D4	
+D4. #15: Address D3 architecture design comments	https://github.com/COS420-F25/F26-Group-A/issues/123	Done	Medium		2		ngkelvn		Zach B.	Nov 9, 2026	Nov 19, 2026	D4	
+D4. #21: DCD — Dev 3's feature section (types, attributes, methods, React views)	https://github.com/COS420-F25/F26-Group-A/issues/132	Done	Medium		3		ngkelvn		Alex H.	Nov 9, 2026	Nov 19, 2026	D4	
+D4.41: Line-by-line rubric QC of the whole deliverable	https://github.com/COS420-F25/F26-Group-A/issues/134	Done	Low		2		alexh5427, ryanhallett			Nov 10, 2026	Nov 22, 2026	D4	
+D4.45:  Extra Credit: Revise mockups from usability findings	https://github.com/COS420-F25/F26-Group-A/issues/136	Done	Low		2		alexh5427, ryanhallett			Nov 10, 2026	Nov 19, 2026	D4	
+D4.6: Sprint backlog reflects product backlog + has technical and non-technical stories	https://github.com/COS420-F25/F26-Group-A/issues/119	Done	Low		2		alexh5427, ryanhallett			Nov 10, 2026	Nov 19, 2026	D4	
+[PARENT ISSUE] Feature: Launching Matching round Page	https://github.com/COS420-F25/F26-Group-A/issues/142	In Progress			8	10	Apex-04					D4	
+[PARENT ISSUE] Feature: Availability	https://github.com/COS420-F25/F26-Group-A/issues/141	Done			8	5	Apex-04					D4	
+D4.30: Mockup before implementing each feature	https://github.com/COS420-F25/F26-Group-A/issues/139	Done					Apex-04, ngkelvn, winslop11, zen2504					D4	
+D4.33: Record 4–10 min demo video	https://github.com/COS420-F25/F26-Group-A/issues/138	Done					winslop11					D4	
+D4.34: README install/build steps work on all machines	https://github.com/COS420-F25/F26-Group-A/issues/137	Done					zen2504					D4	
+D4.42: Integrate all D4 documents and submission folder	https://github.com/COS420-F25/F26-Group-A/issues/135	Done					ryanhallett			Nov 10, 2026	Nov 19, 2026	D4	
+D4.32 UI matches mockups	https://github.com/COS420-F25/F26-Group-A/issues/133	Done			2		Apex-04, ngkelvn, winslop11, zen2504		Alex H.	Nov 10, 2026	Nov 19, 2026	D4	
+D4.25: DCD narrative in Detailed Technical Design document	https://github.com/COS420-F25/F26-Group-A/issues/125	Done					ryanhallett			Nov 10, 2026	Nov 19, 2026	D4	
+D4.19: Design class diagram (DCD) — assign sections per feature owner	https://github.com/COS420-F25/F26-Group-A/issues/122	Done			6		Apex-04, ngkelvn, winslop11, zen2504		Cyril A.	Nov 10, 2026	Nov 19, 2026	D4	
+D4.02: Schedule scoping meeting with Dr. Greg	https://github.com/COS420-F25/F26-Group-A/issues/118	Done			1		ryanhallett			Nov 10, 2026	Nov 19, 2026	D4	
+Survive Dr. Greg's Nefarious Commit	https://github.com/COS420-F25/F26-Group-A/issues/104	Done			4		Apex-04, zen2504		Zach B.	Oct 26, 2026		D4	
+Add Styling to Site, (theme, main style.css. Get Collaboraite Style sheet from Greg)		Done		Technical work	2				Andrew B.			D4	
+D4.17: CI — ensure GitHub Actions runs tests on push/PR to main	https://github.com/COS420-F25/F26-Group-A/issues/127	Done			1		Apex-04		Ryan B.	Nov 10, 2026	Nov 19, 2026	D4	
+D4.22: DCD — external library dependencies on diagram	https://github.com/COS420-F25/F26-Group-A/issues/129	Done			3		ngkelvn		Andrew B.	Nov 10, 2026	Nov 19, 2026	D4	
+D4.26: Complete D3 feature + automated tests	https://github.com/COS420-F25/F26-Group-A/issues/130	Done			1		Apex-04		Ryan H.	Nov 10, 2026	Nov 19, 2026	D4	

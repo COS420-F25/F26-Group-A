@@ -1,0 +1,31 @@
+Title	URL	Status	Priority	Story Type	Estimate (Story Points)	Points Completed	Assignees	Contributors and % contribution	Quality Reviewer	Start date	End date (ready for QC by)	Deliverable / Sprint	Milestone
+#14: Address D2 SRS comments	https://github.com/COS420-F25/F26-Group-A/issues/85	Done	High		3	3	ryanhallett					D3	
+d3.17: Address D2 use case comments	https://github.com/COS420-F25/F26-Group-A/issues/95	Done	High		1	1	alexh5427		Ryan H.		Nov 6, 2026	D3	
+Make new UI mockups for the surveys	https://github.com/COS420-F25/F26-Group-A/issues/115	Done	High		3	3	alexh5427, ryanhallett					D3	
+Issue #23 - D3: Domain model description	https://github.com/COS420-F25/F26-Group-A/issues/98	Done	High		2	2	zen2504		Ryan B.	Nov 6, 2026	Nov 6, 2026	D3	
+d3.20 Address D2 architecture design comments	https://github.com/COS420-F25/F26-Group-A/issues/88	Done	High	Technical work	2	2	Apex-04		Cyril A.	Oct 26, 2026	Nov 5, 2026	D3	
+Proceudre Improvement: Ensure Equal Task Delegation	https://github.com/COS420-F25/F26-Group-A/issues/100	Done	High		1	1	Apex-04		Zach B.	Oct 27, 2026	Nov 5, 2026	D3	
+Write the Usability Test Script	https://github.com/COS420-F25/F26-Group-A/issues/113	Done	High		2	2	Elorm-K		Ryan H.	Oct 29, 2026	Nov 4, 2026	D3	
+Implement 1–2 core features with TDD	https://github.com/COS420-F25/F26-Group-A/issues/105	Done	High		5	5	Apex-04		Cyril A.	Oct 26, 2026	Nov 5, 2026	D3	
+Tests, Roles, Basic Survey Implementation	https://github.com/COS420-F25/F26-Group-A/pull/114	Done	High				Apex-04					D3	
+Merge Staging with firebase login and some basic structure	https://github.com/COS420-F25/F26-Group-A/pull/66	Done	High				Apex-04					D3	Deliverable 2 Submission
+Staging	https://github.com/COS420-F25/F26-Group-A/pull/117	Done	High				Apex-04, ngkelvn, zen2504					D3	
+Sprint review meeting using template	https://github.com/COS420-F25/F26-Group-A/issues/101	Done	Medium		1	1	Elorm-K		Cyril A.	Oct 26, 2026	Oct 29, 2026	D3	
+#16: Update SRS UI mockups	https://github.com/COS420-F25/F26-Group-A/issues/86	Done	Medium		2	2	ryanhallett		Alex H.	Nov 2, 2026	Nov 9, 2026	D3	
+Record 1–10 min demo video	https://github.com/COS420-F25/F26-Group-A/issues/108	Done	Medium		2	2	winslop11		Cyril A.	Oct 26, 2026	Nov 5, 2026	D3	
+Integrate all D3 documents and submission folder	https://github.com/COS420-F25/F26-Group-A/issues/111	Done	Medium		1	1	winslop11		Cyril A.	Nov 6, 2026	Nov 8, 2026	D3	
+Sprint backlog export #2 (end of deliverable)	https://github.com/COS420-F25/F26-Group-A/issues/109	Quality Checking	Medium		1	1	Apex-04		Cyril A.	Oct 26, 2026	Nov 5, 2026	D3	
+Meet FR/NFR minimums if short from D2	https://github.com/COS420-F25/F26-Group-A/issues/90	Done	Medium		3	3	ngkelvn					D3	Deliverable 2 Submission
+Write 3+ automated tests for feature	https://github.com/COS420-F25/F26-Group-A/issues/106	Done	Medium		2	2	ngkelvn		Alex H.	Oct 26, 2026	Nov 5, 2026	D3	
+d3.28: UI matches at least one mockup	https://github.com/COS420-F25/F26-Group-A/issues/93	Done	Medium		2	2	alexh5427		Ryan H.		Nov 6, 2026	D3	
+d3.21 Create domain model with 8+ classes	https://github.com/COS420-F25/F26-Group-A/issues/91	Done	Medium	Requirements	2	2	ngkelvn		Andrew B.	Oct 26, 2026	Nov 5, 2026	D3	
+Edit Wiki to update due date policy for tasks	https://github.com/COS420-F25/F26-Group-A/issues/112	Done	Medium		1	1	zen2504		Ryan H.	Oct 27, 2026	Nov 9, 2026	D3	
+Issue 23: Domain model attributes, links, methods	https://github.com/COS420-F25/F26-Group-A/issues/102	Done	Medium		2	2	zen2504		Ryan B.	Oct 26, 2026	Nov 5, 2026	D3	
+Set up CI with GitHub Actions	https://github.com/COS420-F25/F26-Group-A/issues/103	Done	Medium		2	2	Apex-04		Cyril A.	Oct 26, 2026	Nov 5, 2026	D3	
+d3.33: Line-by-line rubric QC of the whole deliverable	https://github.com/COS420-F25/F26-Group-A/issues/97	Done	Low		1	1	alexh5427, ryanhallett		Kelvin N.	Oct 26, 2026	Nov 5, 2026	D3	
+#37: D3 Extra Credit: Revise mockups from usability findings	https://github.com/COS420-F25/F26-Group-A/issues/92	Done	Low		3	3	ryanhallett					D3	
+#35: D3 Extra Credit: Write usability testing script (5+ tasks)	https://github.com/COS420-F25/F26-Group-A/issues/96	Done	Low		3	3	Elorm-K					D3	
+Product backlog export (end of deliverable)	https://github.com/COS420-F25/F26-Group-A/issues/110	Done	Low		1	1	Apex-04		Cyril A.	Oct 26, 2026	Nov 5, 2026	D3	
+Implement Main branch protection	https://github.com/COS420-F25/F26-Group-A/issues/99	Done	Low	Technical work	1	1	Apex-04		Ryan B.	Oct 26, 2026	Oct 28, 2026	D3	
+Verify/Test login	https://github.com/COS420-F25/F26-Group-A/issues/107	Done	Low		1	1	winslop11		Andrew B.	Oct 26, 2026	Nov 5, 2026	D3	
+#36: D3 Extra Credit: Run usability tests with 3+ people	https://github.com/COS420-F25/F26-Group-A/issues/94	Todo / Sprint Backlog	Low		4	4	Elorm-K, ngkelvn, ryanhallett					D3	
