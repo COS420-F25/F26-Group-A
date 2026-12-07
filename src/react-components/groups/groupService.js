@@ -1,10 +1,8 @@
-import { collection, deleteDoc, doc, getDoc, getDocs, runTransaction, serverTimestamp, setDoc } from "firebase/firestore";
+import { collection, doc, getDoc, getDocs, runTransaction, serverTimestamp, setDoc } from "firebase/firestore";
 import { getStudents } from "@survey/surveyService";
 import { HOUR_REQUEST_MESSAGE } from "@groups/groupRounds";
 
 const database = async () => (await import("@authent/auth.js")).db;
-const blockEntries = (db, courseId, uid) => collection(db, "courses", courseId, "blockLists", uid, "entries");
-const logFailure = (action) => (err) => console.error(`Block list ${action} failed:`, err?.message ?? err);
 
 export async function getSurvey(surveyId) {
   const snap = await getDoc(doc(await database(), "surveys", surveyId));
@@ -29,7 +27,6 @@ export async function saveRound(surveyId, user, round) {
   return runTransaction(db, async (transaction) => {
     const current = await transaction.get(roundRef);
 
-    // A draft autosave from another tab must preserve an already published round.
     if (current.data()?.status === "published") {
       throw new Error("This round has already been published.");
     }
@@ -98,32 +95,6 @@ export async function askForHours(surveyId, uid, { suggested = [], answerBy } = 
   });
 }
 
-export async function getBlockList(courseId, uid) {
-  return getDocs(blockEntries(await database(), courseId, uid)).then(
-    (snap) => snap.docs.map((d) => d.data()).sort((a, b) => (a.blockedName ?? "").localeCompare(b.blockedName ?? "")),
-    (err) => { logFailure("read")(err); return []; },
-  );
-}
-
-export async function addBlock(courseId, uid, entry) {
-  if (!entry?.blockedUid || entry.blockedUid === uid) {
-    logFailure("add")({ message: "You can't add yourself to your block list." });
-    return;
-  }
-  await setDoc(doc(blockEntries(await database(), courseId, uid), entry.blockedUid), {
-    blockedUid: entry.blockedUid,
-    blockedName: entry.blockedName,
-    reason: (entry.reason ?? "").trim().slice(0, 500),
-    createdAt: serverTimestamp(),
-    addedDuringRound: entry.addedDuringRound,
-    effectiveFromRound: entry.effectiveFromRound,
-  }).then(() => undefined, logFailure("add"));
-}
-
-export async function removeBlock(courseId, uid, blockedUid) {
-  await deleteDoc(doc(blockEntries(await database(), courseId, uid), blockedUid)).then(() => undefined, logFailure("remove"));
-}
-
 export const firebaseGroupService = {
-  getSurvey, getStudents, getResponses, getLatestRound, saveRound, publishRound, askForHours, getBlockList, addBlock, removeBlock,
+  getSurvey, getStudents, getResponses, getLatestRound, saveRound, publishRound, askForHours,
 };
