@@ -411,3 +411,124 @@ test('shows an error when the survey cannot be found', async () => {
   render(<ReviewGroups user={user} surveyId="missing" service={service} />);
   expect(await screen.findByRole('alert')).toHaveTextContent('This survey could not be found.');
 });
+
+test('"Place in Group N" on a Needs-a-group card moves the student into that group', async () => {
+  const u = userEvent.setup();
+  service.getLatestRound.mockResolvedValue({
+    ...draft,
+    groups: [draft.groups[0], draft.groups[1]],
+    unplaced: [{ uid: 'mary', reason: 'noOverlap' }, ...draft.unplaced],
+  });
+  await renderPage();
+
+  const needs = screen.getByRole('region', { name: 'Needs a group' });
+  expect(within(needs).getByText('Shares Tue 5 PM and Thu 5 PM with Group 1.')).toBeInTheDocument();
+  // Only Mary has a best-fit group, so hers is the only one-click place button.
+  expect(within(needs).getAllByRole('button', { name: /^Place in Group/ })).toHaveLength(1);
+  expect(screen.getByRole('status')).toHaveTextContent('3 of 6 students placed');
+
+  await u.click(within(needs).getByRole('button', { name: 'Place in Group 1' }));
+
+  expect(within(screen.getByRole('region', { name: 'Group 1' })).getByText('Mary')).toBeInTheDocument();
+  expect(within(screen.getByRole('region', { name: 'Needs a group' })).queryByText('Mary')).not.toBeInTheDocument();
+  expect(screen.getByRole('status')).toHaveTextContent('4 of 6 students placed');
+  expect(screen.getByRole('status')).toHaveTextContent('Last change: Moved Mary to Group 1');
+  await waitFor(() => expect(service.saveRound).toHaveBeenCalledTimes(1));
+  const saved = service.saveRound.mock.calls[0][2];
+  expect(saved.groups[0].memberIds).toEqual(['jane', 'max', 'mary']);
+  expect(saved.unplaced.map((e) => e.uid)).not.toContain('mary');
+});
+
+test('Remove from the student menu takes them out of the round', async () => {
+  const u = userEvent.setup();
+  await renderPage();
+
+  await u.click(screen.getByRole('button', { name: 'Move John' }));
+  await u.click(screen.getByRole('menuitem', { name: /Remove from this round/ }));
+
+  expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+  const group2 = screen.getByRole('region', { name: 'Group 2' });
+  expect(within(group2).queryByText('John')).not.toBeInTheDocument();
+  expect(within(group2).getByText(/No members yet/)).toBeInTheDocument();
+  // The removed student no longer counts toward the total.
+  expect(screen.getByRole('status')).toHaveTextContent('3 of 5 students placed');
+  expect(screen.getByRole('status')).toHaveTextContent('Last change: Removed John from this round');
+  await waitFor(() => expect(service.saveRound).toHaveBeenCalledTimes(1));
+  const saved = service.saveRound.mock.calls[0][2];
+  expect(saved.removed).toEqual(['john']);
+  expect(saved.groups.flatMap((g) => g.memberIds)).not.toContain('john');
+});
+
+test('"+ Add group" adds an empty Group N', async () => {
+  const u = userEvent.setup();
+  await renderPage();
+  expect(screen.queryByRole('region', { name: 'Group 4' })).not.toBeInTheDocument();
+
+  await u.click(screen.getByRole('button', { name: '+ Add group' }));
+
+  const group4 = screen.getByRole('region', { name: 'Group 4' });
+  expect(within(group4).getByText(/No members yet/)).toBeInTheDocument();
+  expect(screen.getByRole('status')).toHaveTextContent('1 of 4 groups reviewed');
+  expect(screen.getByRole('status')).toHaveTextContent('Last change: Added Group 4');
+  await waitFor(() => expect(service.saveRound).toHaveBeenCalledTimes(1));
+  expect(service.saveRound.mock.calls[0][2].groups.at(-1)).toEqual({ id: 'g4', name: 'Group 4', memberIds: [], reviewed: false });
+});
+
+test('"Run matching again" rebuilds the groups and skips removed students', async () => {
+  const u = userEvent.setup();
+  await renderPage();
+
+  await u.click(screen.getByRole('button', { name: 'Move Max' }));
+  await u.click(screen.getByRole('menuitem', { name: /Remove from this round/ }));
+  await waitFor(() => expect(service.saveRound).toHaveBeenCalledTimes(1));
+
+  await u.click(screen.getByRole('button', { name: 'Run matching again' }));
+
+  expect(screen.getByRole('status')).toHaveTextContent('Last change: Ran matching again');
+  expect(screen.queryByText('Max')).not.toBeInTheDocument();
+  await waitFor(() => expect(service.saveRound).toHaveBeenCalledTimes(2));
+  const saved = service.saveRound.mock.calls[1][2];
+  const everyone = [...saved.groups.flatMap((g) => g.memberIds), ...saved.unplaced.map((e) => e.uid)];
+  expect(everyone).not.toContain('max');
+  expect(everyone).toEqual(expect.arrayContaining(['jane', 'john', 'mary', 'tom', 'joan']));
+  expect(saved.removed).toEqual(['max']);
+  // Matching still keeps Jane away from John, who is on her block list.
+  for (const g of saved.groups) {
+    expect(g.memberIds.includes('jane') && g.memberIds.includes('john')).toBe(false);
+  }
+});
+
+test('a load that throws shows "Could not load this survey: <msg>"', async () => {
+  service.getSurvey.mockRejectedValue(new Error('permission denied'));
+  render(<ReviewGroups user={user} surveyId="s1" service={service} />);
+
+  expect(await screen.findByRole('alert')).toHaveTextContent('Could not load this survey: permission denied');
+  expect(screen.queryByText(/Review proposed groups/)).not.toBeInTheDocument();
+  expect(screen.queryByText('Loading groups...')).not.toBeInTheDocument();
+});
+
+test('a failed saveRound shows "Could not save your changes: <msg>"', async () => {
+  const u = userEvent.setup();
+  service.saveRound.mockRejectedValue(new Error('offline'));
+  await renderPage();
+
+  await u.click(within(screen.getByRole('region', { name: 'Group 2' })).getByRole('button', { name: 'Mark reviewed' }));
+
+  expect(await screen.findByRole('alert')).toHaveTextContent('Could not save your changes: offline');
+  await waitFor(() => expect(screen.queryByText('Saving...')).not.toBeInTheDocument());
+});
+
+test('a failed askForHours shows "Could not send the request: <msg>"', async () => {
+  const u = userEvent.setup();
+  service.askForHours.mockRejectedValue(new Error('quota exceeded'));
+  await renderPage();
+
+  const form = await openAskForm(u);
+  fireEvent.change(within(form).getByLabelText('Answer by'), { target: { value: '2026-11-13' } });
+  await u.click(within(form).getByRole('button', { name: 'Send request' }));
+
+  expect(await screen.findByRole('alert')).toHaveTextContent('Could not send the request: quota exceeded');
+  expect(screen.queryByText(/Asked for hours/)).not.toBeInTheDocument();
+  expect(screen.queryByText(/Asked Joan to add hours/)).not.toBeInTheDocument();
+  expect(service.saveRound).not.toHaveBeenCalled();
+});

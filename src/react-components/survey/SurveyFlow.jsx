@@ -302,7 +302,7 @@ export default function SurveyFlow({ survey, user, profile, preview = false, onE
           {currentStep?.id === "availability" && currentStep.q && (
             <section className="sv-card">
               <h2 className="sv-h2" ref={headingRef} tabIndex={-1}>
-                {currentStep.q.label}
+                {currentStep.label}
               </h2>
               <p className="sv-hint">Paint standard available times (solid) or secondary if-needed times (dashed).</p>
               <div className="sv-toolbar">
@@ -378,6 +378,7 @@ export default function SurveyFlow({ survey, user, profile, preview = false, onE
               </h2>
               {reviewItems.map(({ q, stepId }) => {
                 const ans = answers[q.id];
+                const rowLabel = q.label || steps.find((s) => s.id === stepId)?.label || "";
                 let displayVal = "No answer given";
                 if (q.type === "availability") {
                   const availSlots = ans?.available || (Array.isArray(ans) ? ans : []);
@@ -416,7 +417,7 @@ export default function SurveyFlow({ survey, user, profile, preview = false, onE
                 return (
                   <div key={q.id} className="sv-review-row">
                     <div>
-                      <h3 className="sv-review-title">{q.label}</h3>
+                      <h3 className="sv-review-title">{rowLabel}</h3>
                       <div className="sv-review-list">{displayVal}</div>
                     </div>
                     <button
@@ -428,7 +429,7 @@ export default function SurveyFlow({ survey, user, profile, preview = false, onE
                         if (idx !== -1) setStepIndex(idx);
                       }}
                     >
-                      Edit<span className="sv-sr-only"> {q.label}</span>
+                      Edit<span className="sv-sr-only"> {rowLabel}</span>
                     </button>
                   </div>
                 );

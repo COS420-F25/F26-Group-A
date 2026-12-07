@@ -26,7 +26,15 @@ jest.mock('@survey/surveyService', () => ({
   }),
   getMyResponse: jest.fn().mockResolvedValue(null),
   saveResponse: jest.fn().mockResolvedValue(),
-}), { virtual: true });
+}));
+
+// SurveyFlow is stubbed so these tests check only how the list opens and leaves it.
+jest.mock('@survey/SurveyFlow', () => (props) => (
+  <div>
+    <p>Survey flow for {props.survey.title}</p>
+    <button onClick={props.onExit}>Stub exit</button>
+  </div>
+));
 
 describe('StudentSurveys Component', () => {
   const user = { uid: 'student-1', email: 'student@x.com' };
@@ -36,6 +44,31 @@ describe('StudentSurveys Component', () => {
     render(<StudentSurveys user={user} profile={profile} />);
     expect(await screen.findByText('Open Survey')).toBeInTheDocument();
     expect(screen.getByText('Please answer')).toBeInTheDocument();
+  });
+
+  it('clicking Open survey opens SurveyFlow, and exiting returns to the list', async () => {
+    const u = userEvent.setup();
+    render(<StudentSurveys user={user} profile={profile} />);
+
+    await u.click(await screen.findByRole('button', { name: 'Open survey' }));
+    expect(screen.getByText('Survey flow for Open Survey')).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Surveys' })).not.toBeInTheDocument();
+
+    await u.click(screen.getByRole('button', { name: 'Stub exit' }));
+    expect(screen.getByRole('heading', { name: 'Surveys' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Open survey' })).toBeInTheDocument();
+    expect(screen.queryByText('Survey flow for Open Survey')).not.toBeInTheDocument();
+  });
+
+  it('a watchAllSurveys error shows "Could not load surveys: <msg>"', () => {
+    const service = {
+      watchAllSurveys: (cb, onError) => { onError(new Error('offline')); return () => {}; },
+      watchMyHoursRequest: jest.fn(() => () => {}),
+      getMyResponse: jest.fn(),
+    };
+    render(<StudentSurveys user={user} profile={profile} service={service} />);
+    expect(screen.getByText('Could not load surveys: offline')).toBeInTheDocument();
+    expect(screen.queryByText('Loading surveys...')).not.toBeInTheDocument();
   });
 
   describe('hours requests', () => {
@@ -101,6 +134,31 @@ describe('StudentSurveys Component', () => {
       await u.click(await screen.findByRole('button', { name: 'Answer the request' }));
 
       expect(await screen.findByRole('heading', { name: 'Can you add an hour or two?' })).toBeInTheDocument();
+    });
+
+    it('a failed getMyResponse is treated as no response, so the request card still shows', async () => {
+      const service = serviceWith({ response: null });
+      service.getMyResponse = jest.fn().mockRejectedValue(new Error('network'));
+      render(<StudentSurveys user={user} profile={profile} service={service} />);
+
+      expect(await screen.findByText('Your instructor asked you to add hours')).toBeInTheDocument();
+      expect(service.getMyResponse).toHaveBeenCalledWith('s2', 'student-1');
+    });
+
+    it('Open the survey on the hours request page opens that survey', async () => {
+      const u = userEvent.setup();
+      const openSurvey = { ...closedSurvey, status: 'open' };
+      render(<StudentSurveys user={user} profile={profile} service={serviceWith({ surveys: [openSurvey], response: null })} />);
+
+      await u.click(await screen.findByRole('button', { name: 'Answer the request' }));
+      await u.click(await screen.findByRole('button', { name: 'Open the survey' }));
+
+      expect(screen.getByText('Survey flow for Week 1 reflection groups')).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Open the survey' })).not.toBeInTheDocument();
+
+      // Leaving the survey goes back to the list, not to the request page.
+      await u.click(screen.getByRole('button', { name: 'Stub exit' }));
+      expect(screen.getByRole('heading', { name: 'Surveys' })).toBeInTheDocument();
     });
   });
 });

@@ -64,7 +64,7 @@ describe('AvailabilityGrid Component', () => {
 
       fireEvent.click(screen.getByRole('button', { name: /Tue 9 AM/i }), { detail: 0 });
       expect(onChange).toHaveBeenCalledTimes(1);
-      expect(onChange.mock.calls[0][0].has('Tue-09')).toBe(true);
+      expect([...onChange.mock.calls[0][0]].sort()).toEqual(['Mon-09', 'Tue-09']);
     });
 
     it('erase mode clears a marked cell', () => {
@@ -110,12 +110,16 @@ describe('AvailabilityGrid Component', () => {
       const notOffered = screen.getByRole('button', { name: /Sat 9 AM/ });
       document.elementFromPoint = jest.fn(() => notOffered);
 
-      fireEvent.pointerDown(offered);
-      fireEvent.pointerMove(offered);
+      try {
+        fireEvent.pointerDown(offered);
+        fireEvent.pointerMove(offered);
 
-      expect(onChange).toHaveBeenCalledTimes(1);
-      expect([...onChange.mock.calls[0][0]]).toEqual(['Mon-09']);
-      delete document.elementFromPoint;
+        expect(onChange).toHaveBeenCalledTimes(1);
+        expect([...onChange.mock.calls[0][0]]).toEqual(['Mon-09']);
+      } finally {
+        // Remove the stub even if an assertion fails, so later tests are not affected.
+        delete document.elementFromPoint;
+      }
     });
 
     it('a not-offered cell says so in its label and is disabled', () => {

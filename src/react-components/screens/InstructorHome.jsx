@@ -77,7 +77,7 @@ export default function InstructorHome() {
           ))}
         </ol>
       </section>
-      <section class="beta-disclaimer">
+      <section className="beta-disclaimer">
         <div style={s.buttonColumn}>
           <p style={s.lead}>
             See How it works! We have set up some demo groups for you to view and see how our groups matching system works

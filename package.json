@@ -59,7 +59,7 @@
       "^@groups/(.*)$": "<rootDir>/src/react-components/groups/$1",
       "^@survey/(.*)$": "<rootDir>/src/react-components/survey/$1",
       "^@utils/(.*)$": "<rootDir>/src/react-components/utils/$1",
-      "^@screens/(.*)$": "<rootDir>/src/screens/$1"
+      "^@screens/(.*)$": "<rootDir>/src/react-components/screens/$1"
     },
     "setupFilesAfterEnv": [
       "<rootDir>/src/react-components/setup.js"

@@ -64,6 +64,7 @@ describe('RoleGate Component', () => {
       </RoleGate>
     );
 
+    expect(screen.queryByText('Protected Content')).not.toBeInTheDocument();
     expect(
       screen.getByText('Could not load your account. Try refreshing the page.')
     ).toBeInTheDocument();
@@ -83,6 +84,7 @@ describe('RoleGate Component', () => {
       </RoleGate>
     );
 
+    expect(screen.queryByText('Protected Content')).not.toBeInTheDocument();
     expect(
       screen.getByText(
         'Choose your role with the button at the top right to finish setting up your account.'
