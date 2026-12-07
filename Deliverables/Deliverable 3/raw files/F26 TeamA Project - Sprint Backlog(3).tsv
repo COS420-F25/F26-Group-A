@@ -1,0 +1,24 @@
+Title	URL	Status	Priority	Story Type	Estimate (Story Points)	Points Completed	Assignees	Contributors and % contribution	Quality Reviewer	Start date	End date (ready for QC by)	Deliverable / Sprint	Milestone
+Implement 1–2 core features with TDD	https://github.com/COS420-F25/F26-Group-A/issues/105	Quality Checking	High		5	2	Apex-04		Cyril A.	Oct 26, 2026	Nov 5, 2026	D3	
+d3.20 Address D2 architecture design comments	https://github.com/COS420-F25/F26-Group-A/issues/88	Todo / Sprint Backlog	High	Technical work	2		Apex-04		Cyril A.	Oct 26, 2026	Nov 5, 2026	D3	
+Proceudre Improvement: Ensure Equal Task Delegation	https://github.com/COS420-F25/F26-Group-A/issues/100	Quality Checking	High		1		Apex-04		Zach B.	Oct 27, 2026	Nov 5, 2026	D3	
+Write the Usability Test Script	https://github.com/COS420-F25/F26-Group-A/issues/113	Todo / Sprint Backlog	High		2		Elorm-K		Ryan H.	Oct 29, 2026	Nov 4, 2026	D3	
+Write 3+ automated tests for feature	https://github.com/COS420-F25/F26-Group-A/issues/106	In Progress	Medium		2		ngkelvn		Alex H.	Oct 26, 2026	Nov 5, 2026	D3	
+Set up CI with GitHub Actions	https://github.com/COS420-F25/F26-Group-A/issues/103	Quality Checking	Medium		2	2	Apex-04		Cyril A.	Oct 26, 2026	Nov 5, 2026	D3	
+Issue 23: Domain model attributes, links, methods	https://github.com/COS420-F25/F26-Group-A/issues/102	30-60% done	Medium		2		zen2504		Ryan B.	Oct 26, 2026	Nov 5, 2026	D3	
+d3.21 Create domain model with 8+ classes	https://github.com/COS420-F25/F26-Group-A/issues/91	30-60% done	Medium	Requirements	2		ngkelvn		Andrew B.	Oct 26, 2026	Nov 5, 2026	D3	
+Record 1–10 min demo video	https://github.com/COS420-F25/F26-Group-A/issues/108	Todo / Sprint Backlog	Medium		2		winslop11		Cyril A.	Oct 26, 2026	Nov 5, 2026	D3	
+Sprint backlog export #2 (end of deliverable)	https://github.com/COS420-F25/F26-Group-A/issues/109	Todo / Sprint Backlog	Medium		1		Apex-04		Cyril A.	Oct 26, 2026	Nov 5, 2026	D3	
+Integrate all D3 documents and submission folder	https://github.com/COS420-F25/F26-Group-A/issues/111	Todo / Sprint Backlog	Medium		1		winslop11		Cyril A.	Nov 6, 2026	Nov 8, 2026	D3	
+Implement Main branch protection	https://github.com/COS420-F25/F26-Group-A/issues/99	Quality Checking	Low	Technical work	1		Apex-04		Ryan B.	Oct 26, 2026	Oct 28, 2026	D3	
+Finish login	https://github.com/COS420-F25/F26-Group-A/issues/107	Todo / Sprint Backlog	Low		1		winslop11		Andrew B.	Oct 26, 2026	Nov 5, 2026	D3	
+Issue #23 - D3: Domain model description	https://github.com/COS420-F25/F26-Group-A/issues/98	In Progress			2		zen2504		Ryan B.	Nov 6, 2026	Nov 6, 2026	D3	
+Edit Wiki to update due date policy for tasks	https://github.com/COS420-F25/F26-Group-A/issues/112	Done			1		zen2504		Cyril A.	Oct 27, 2026	Nov 5, 2026	D3	
+Add Styling to Site, (theme, main style.css. Get Collaboraite Style sheet from Greg)		Product Backlog		Technical work	2				Andrew B.			D3	
+d3.28: UI matches at least one mockup	https://github.com/COS420-F25/F26-Group-A/issues/93	Todo / Sprint Backlog			2		alexh5427		Ryan H.		Nov 6, 2026	D3	
+d3.17: Address D2 use case comments	https://github.com/COS420-F25/F26-Group-A/issues/95	Todo / Sprint Backlog			1		alexh5427		Ryan H.		Nov 6, 2026	D3	
+d3.33: Line-by-line rubric QC of the whole deliverable	https://github.com/COS420-F25/F26-Group-A/issues/97	Todo / Sprint Backlog			1		alexh5427, ryanhallett		Kelvin N.	Oct 26, 2026	Nov 5, 2026	D3	
+Meet FR/NFR minimums if short from D2	https://github.com/COS420-F25/F26-Group-A/issues/90	Todo / Sprint Backlog			3		ngkelvn					D3	Deliverable 2 Submission
+Sprint review meeting using template	https://github.com/COS420-F25/F26-Group-A/issues/101	Todo / Sprint Backlog			1		Elorm-K		Cyril A.	Oct 26, 2026	Oct 29, 2026	D3	
+Survive Dr. Greg's Nefarious Commit	https://github.com/COS420-F25/F26-Group-A/issues/104	In Progress			4		Apex-04, zen2504		Zach B.	Oct 26, 2026	Nov 5, 2026	D3	
+Product backlog export (end of deliverable)	https://github.com/COS420-F25/F26-Group-A/issues/110	Todo / Sprint Backlog			1		Apex-04		Cyril A.	Oct 26, 2026	Nov 5, 2026	D3	
