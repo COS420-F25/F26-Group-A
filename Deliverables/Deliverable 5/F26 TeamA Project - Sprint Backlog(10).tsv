@@ -1,0 +1,25 @@
+Title	URL	Status	Priority	Story Type	Estimate (Story Points)	Points Completed	Assignees	Contributors and % contribution	Quality Reviewer	Start date	End date (ready for QC by)	Deliverable / Sprint	Milestone
+D5.21: New Feature "Published Group View" -- Implementation + 3 Tests	https://github.com/COS420-F25/F26-Group-A/issues/162	Todo / Sprint Backlog	High		3		zen2504		Alex H.	Nov 30, 2026	Dec 7, 2026	D5	
+D5.32: Check docs into GitHub Documentation/Deliverable5	https://github.com/COS420-F25/F26-Group-A/issues/164	Todo / Sprint Backlog	High				zen2504		Cyril A.	Nov 30, 2026	Dec 7, 2026	D5	
+D5.29: Record 4–10 min demo video	https://github.com/COS420-F25/F26-Group-A/issues/168	Todo / Sprint Backlog	High		4		alexh5427, Apex-04, Elorm-K, ngkelvn, ryanhallett, winslop11, zen2504		Cyril A.	Nov 30, 2026	Dec 3, 2026	D5	
+D5.36: Integrate all D5 documents and submission folder	https://github.com/COS420-F25/F26-Group-A/issues/170	Todo / Sprint Backlog	High				ryanhallett		Cyril A.	Dec 6, 2026	Dec 7, 2026	D5	
+D5.13: Address D4 Domain Model comments	https://github.com/COS420-F25/F26-Group-A/issues/161	Todo / Sprint Backlog	Medium		1		zen2504		Kelvin N.	Nov 30, 2026	Dec 7, 2026	D5	
+D5.27: README install/build works on every machine	https://github.com/COS420-F25/F26-Group-A/issues/163	Todo / Sprint Backlog	Medium		1		zen2504		Cyril A.	Nov 30, 2026	Dec 7, 2026	D5	
+D5.19: Sprint review 5 meeting using template	https://github.com/COS420-F25/F26-Group-A/issues/165	Todo / Sprint Backlog	Medium				Elorm-K		Ryan H.	Nov 30, 2026	Dec 7, 2026	D5	
+D5.20: Finish D4 feature 2 + at least 3 tests	https://github.com/COS420-F25/F26-Group-A/issues/166	Todo / Sprint Backlog	Medium				Elorm-K		Ryan B.	Nov 30, 2026	Dec 3, 2026	D5	
+D5.33: Submit all links on Brightspace	https://github.com/COS420-F25/F26-Group-A/issues/169	Todo / Sprint Backlog	Medium				Elorm-K		Cyril A.	Dec 7, 2026	Dec 7, 2026	D5	
+D5.37: Extra Credit: Test plan — unit test description + 4 use case tests	https://github.com/COS420-F25/F26-Group-A/issues/171	Todo / Sprint Backlog	Medium		3		alexh5427		Kelvin N.	Dec 3, 2026	Dec 7, 2026	D5	
+D5.38:  Extra Credit: Test plan — acceptance testing results	https://github.com/COS420-F25/F26-Group-A/issues/172	Todo / Sprint Backlog	Medium				Elorm-K		Kelvin N.	Dec 1, 2026	Dec 7, 2026	D5	
+D5: CI script that deploys app	https://github.com/COS420-F25/F26-Group-A/issues/178	Todo / Sprint Backlog	Medium		2		zen2504		Andrew B.	Nov 30, 2026	Dec 7, 2026	D5	
+D5.3: Sprint backlog export #1 (after kickoff)	https://github.com/COS420-F25/F26-Group-A/issues/155	Quality Checking			1		Apex-04		Cyril A.			D5	
+[PARENT ISSUE] Feature: Various missing pages	https://github.com/COS420-F25/F26-Group-A/issues/142	Quality Checking			8	6	Apex-04					D5	
+D5.4: Address D4 sprint backlog comments	https://github.com/COS420-F25/F26-Group-A/issues/156	Todo / Sprint Backlog			2		Apex-04		Ryan H.			D5	
+D5.5: Sprint backlog has technical and non-technical stories	https://github.com/COS420-F25/F26-Group-A/issues/157	Todo / Sprint Backlog			2		Apex-04		Ryan H.			D5	
+D5.14: Address D4 CI comments + keep CI green	https://github.com/COS420-F25/F26-Group-A/issues/158	Todo / Sprint Backlog			1		Apex-04		Kelvin N.			D5	
+D5.34 Sprint backlog export #2 + product backlog export	https://github.com/COS420-F25/F26-Group-A/issues/160	Todo / Sprint Backlog			2		Apex-04		Cyril A.			D5	
+D5.24: Mockup first for Round 1 survey and Group Matching Feature	https://github.com/COS420-F25/F26-Group-A/issues/167	Todo / Sprint Backlog					Elorm-K		Zach B.	Nov 30, 2026	Dec 3, 2026	D5	
+Revise Firebase to add Demo Data	https://github.com/COS420-F25/F26-Group-A/issues/173	Todo / Sprint Backlog			2	0	Apex-04					D5	
+D5.11: Address D4 use case comments	https://github.com/COS420-F25/F26-Group-A/issues/175	Todo / Sprint Backlog					ryanhallett					D5	
+D5.16: Address D4 Detailed Technical Design comments	https://github.com/COS420-F25/F26-Group-A/issues/176	Quality Checking					ryanhallett					D5	
+D5.25: Login finished, UI resembles app	https://github.com/COS420-F25/F26-Group-A/issues/177	60-90% done					ryanhallett					D5	
+D5.35: Line-by-line rubric QC of the whole deliverable	https://github.com/COS420-F25/F26-Group-A/issues/179	Todo / Sprint Backlog					ryanhallett					D5	
